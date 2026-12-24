@@ -16,6 +16,7 @@ export function Bone({ width, height, radius, style }: { width?: DimensionValue;
 /**
  * One line of text still loading. An invisible letter in the real text's variant and style
  * makes the line exactly as tall as the real one; the bar inside is as tall as the letters.
+ * Hidden with `opacity`: Android draws text of the color `transparent` in black.
  */
 export function SkeletonText({
   variant = 'small',
@@ -31,7 +32,7 @@ export function SkeletonText({
   const bar = Math.round(fontSize * 0.72);
   return (
     <View style={{ width, justifyContent: 'center' }}>
-      <Txt variant={variant} style={[style, { color: 'transparent' }]} numberOfLines={1} importantForAccessibility="no" accessibilityElementsHidden>
+      <Txt variant={variant} style={[style, { opacity: 0 }]} numberOfLines={1} importantForAccessibility="no" accessibilityElementsHidden>
         M
       </Txt>
       <View style={{ position: 'absolute', left: 0, right: 0, height: bar, borderRadius: radii.pill, backgroundColor: c.bone }} />
