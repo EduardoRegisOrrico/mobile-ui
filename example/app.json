@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "mobile-ui",
+    "slug": "mobile-ui-example",
+    "scheme": "mobileui",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "dev.mobileui.example",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "dev.mobileui.example"
+    },
+    "web": {
+      "output": "static",
+      "bundler": "metro",
+      "favicon": "./assets/icon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      "expo-image",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#f6f4f7",
+          "image": "./assets/icon.png",
+          "imageWidth": 96
+        }
+      ]
+    ],
+    "experiments": {
+      "tsconfigPaths": false
+    }
+  }
+}

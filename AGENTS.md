@@ -27,4 +27,6 @@ React Native components several Expo apps share. [`README.md`](README.md) has wh
 - **What a finger moves is let go with its speed**: `spring`, `project` and `rubber` (`physics.ts`), also for an app's
   own gestures.
 - Code and comments in English. Text a user reads comes from the app where it can.
-- Check a change with `npm run typecheck` and by running an app that uses it.
+- Check a change with `npm run typecheck` and by running `example/`, whose themes and content are invented. A new
+  component gets a demo in `example/src/demos/index.tsx`, which puts it in the app and on the site, and a pair of
+  pictures in `example/public/shots/` for the site and the README.

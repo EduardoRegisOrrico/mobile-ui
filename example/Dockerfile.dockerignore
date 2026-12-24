@@ -1,0 +1,9 @@
+**
+!src
+!example
+example/node_modules
+example/dist
+example/ios
+example/android
+example/.expo
+**/.DS_Store

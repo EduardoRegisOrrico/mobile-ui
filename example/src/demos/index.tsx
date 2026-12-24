@@ -1,0 +1,244 @@
+import { useState, type ComponentType } from 'react';
+import { View } from 'react-native';
+import { Bone, Card, Glass, Icon, InfoRow, ListGroup, ListRow, Segmented, Skeleton, SkeletonText, Spinner, Switch, Txt, useTheme } from '@eduardoregisorrico/mobile-ui';
+import { Composer, MessageRow, PhotoThumb, useMessages } from './pieces';
+import { TabsDemo } from './tabs';
+
+export type Demo = {
+  id: string;
+  title: string;
+  /** What the package exports for it. */
+  names: string[];
+  about: string;
+  /** What to try with a finger or a mouse. */
+  hint?: string;
+  code: string;
+  Demo: ComponentType;
+  /** The rows run to both edges, as in a list. */
+  bleed?: boolean;
+};
+
+function ListDemo() {
+  const [on, setOn] = useState(true);
+  return (
+    <View style={{ gap: 20 }}>
+      <ListGroup title="Notifications" footer="Quiet hours silence everything but calls.">
+        <ListRow icon="bell" label="New messages" value={on} onValueChange={setOn} />
+        <ListRow icon="clock" label="Quiet hours" detail="22:00 to 7:00" onPress={() => {}} chevron />
+        <ListRow icon="trash" label="Delete everything" onPress={() => {}} destructive />
+      </ListGroup>
+      <ListGroup>
+        <InfoRow label="Next trip" value="Saturday, 8:30" />
+      </ListGroup>
+    </View>
+  );
+}
+
+function SwipeDemo() {
+  const { messages, remove } = useMessages(3);
+  return (
+    <View>
+      {messages.map((message) => (
+        <MessageRow key={message.id} message={message} onArchive={() => remove(message.id)} onDelete={() => remove(message.id)} />
+      ))}
+    </View>
+  );
+}
+
+function SwitchDemo() {
+  const [first, setFirst] = useState(true);
+  const [second, setSecond] = useState(false);
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 28 }}>
+      <Switch value={first} onValueChange={setFirst} accessibilityLabel="First switch" />
+      <Switch value={second} onValueChange={setSecond} accessibilityLabel="Second switch" />
+      <Switch value disabled onValueChange={() => {}} accessibilityLabel="Disabled switch" />
+    </View>
+  );
+}
+
+function SegmentedDemo() {
+  const [two, setTwo] = useState(0);
+  const [three, setThree] = useState(1);
+  return (
+    <View style={{ gap: 20 }}>
+      <Segmented values={['Chats', 'Tasks']} index={two} onChange={setTwo} />
+      <Segmented values={['Day', 'Week', 'Month']} index={three} onChange={setThree} />
+    </View>
+  );
+}
+
+function PhotoDemo() {
+  return (
+    <View style={{ alignItems: 'center' }}>
+      <PhotoThumb width={260} />
+    </View>
+  );
+}
+
+function LoadingDemo() {
+  return (
+    <View style={{ gap: 28 }}>
+      <Skeleton style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Bone width={44} height={44} radius={22} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <SkeletonText variant="label" width="45%" />
+          <SkeletonText variant="small" width="80%" />
+        </View>
+      </Skeleton>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 28 }}>
+        <Spinner accessibilityLabel="Loading" />
+        <Spinner size="large" accessibilityLabel="Loading" />
+      </View>
+    </View>
+  );
+}
+
+function SurfacesDemo() {
+  const { colors: c } = useTheme();
+  return (
+    <Card tight={false} style={{ padding: 20, gap: 6 }}>
+      <Txt variant="sectionTitle">Saturday’s trail</Txt>
+      <Txt variant="body" tone="soft">Twelve kilometres, two rivers and a long lunch.</Txt>
+      <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+        <Glass radius={22} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="bell" color={c.ink} />
+        </Glass>
+        <Glass radius={22} tint={c.brand} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="plus" color={c.brandContrast} />
+        </Glass>
+      </View>
+    </Card>
+  );
+}
+
+export const DEMOS: Demo[] = [
+  {
+    id: 'tabs',
+    title: 'Tab bar',
+    names: ['AppTabs', 'TabBar'],
+    about: 'On iPhone, AppTabs shows Apple’s own bar. On Android it draws this one, whose pill stretches toward the tab you pick.',
+    hint: 'Tap from one end to the other.',
+    code: `// app/(tabs)/_layout.tsx
+<AppTabs
+  tabs={[
+    {
+      name: 'index',
+      title: 'Inbox',
+      icon: ({ focused, ...icon }) => <Icon name="inbox" filled={focused} {...icon} />,
+      ios: { sf: 'tray', sfSelected: 'tray.fill' },
+    },
+    // …
+  ]}
+/>`,
+    Demo: TabsDemo,
+  },
+  {
+    id: 'list',
+    title: 'Grouped list',
+    names: ['ListGroup', 'ListRow', 'InfoRow'],
+    about: 'Settings-style rows. A row can open a screen, hold a switch, show a check mark or warn in red.',
+    code: `<ListGroup title="Notifications" footer="Quiet hours silence everything but calls.">
+  <ListRow icon="bell" label="New messages" value={on} onValueChange={setOn} />
+  <ListRow icon="clock" label="Quiet hours" detail="22:00 to 7:00" onPress={open} chevron />
+  <ListRow icon="trash" label="Delete everything" onPress={remove} destructive />
+</ListGroup>`,
+    Demo: ListDemo,
+  },
+  {
+    id: 'swipe',
+    title: 'Swipe row',
+    names: ['SwipeRow'],
+    about: 'A short swipe shows the actions. A long one does the last of them, and the row keeps the speed of your finger.',
+    hint: 'Drag a row to the left.',
+    code: `<SwipeRow
+  actions={[
+    { icon: 'archive', label: 'Archive', fill: colors.navActive, ink: colors.brand, onPress: archive },
+    { icon: 'trash', label: 'Delete', fill: danger, ink: colors.surface, onPress: remove },
+  ]}
+>
+  <MessageRow message={message} />
+</SwipeRow>`,
+    Demo: SwipeDemo,
+    bleed: true,
+  },
+  {
+    id: 'switch',
+    title: 'Switch',
+    names: ['Switch'],
+    about: 'Apple’s on iPhone. On Android, a knob that stretches as it crosses.',
+    code: `<Switch value={on} onValueChange={setOn} accessibilityLabel="New messages" />`,
+    Demo: SwitchDemo,
+  },
+  {
+    id: 'segmented',
+    title: 'Segmented control',
+    names: ['Segmented', 'SegmentedList'],
+    about: 'Switches between two or three views of one screen. SegmentedList keeps the control mounted while the rows under it change.',
+    code: `<Segmented values={['Day', 'Week', 'Month']} index={view} onChange={setView} />`,
+    Demo: SegmentedDemo,
+  },
+  {
+    id: 'composer',
+    title: 'Chat box',
+    names: ['ComposerBox', 'AttachMenuButton', 'ToolButton', 'FloatingDock'],
+    about: 'Grows with the text, up to a limit, then scrolls. The attach menu opens out of its button, and the mic takes a tap or a hold.',
+    hint: 'Type a few lines, or press the plus.',
+    code: `<ComposerBox
+  value={text}
+  onChangeText={setText}
+  placeholder="Message"
+  label="Message"
+  canSend={text.length > 0}
+  busy={sending}
+  sendLabel="Send"
+  busyLabel="Sending"
+  onSend={send}
+  mic={{ listening, onStart, onStop }}
+  tools={<AttachMenuButton label="Attach" items={items} />}
+/>`,
+    Demo: Composer,
+  },
+  {
+    id: 'photo',
+    title: 'Photo viewer',
+    names: ['PhotoButton', 'PhotoViewer'],
+    about: 'The photo grows out of its thumbnail and goes back to it. Zoom with two fingers or a double tap, and drag it away to close.',
+    hint: 'Open it, then drag it away.',
+    code: `<PhotoButton
+  source={photo}
+  label="Hills at dusk"
+  accessibilityLabel="Open the photo"
+  corner={18}
+>
+  <Image source={photo} style={{ width: 260, height: 195, borderRadius: 18 }} />
+</PhotoButton>`,
+    Demo: PhotoDemo,
+  },
+  {
+    id: 'loading',
+    title: 'Loading',
+    names: ['Spinner', 'Skeleton', 'SkeletonText', 'Bone'],
+    about: 'A skeleton line is exactly as tall as the text it stands for, so nothing moves when the data lands.',
+    code: `<Skeleton style={{ flexDirection: 'row', gap: 12 }}>
+  <Bone width={44} height={44} radius={22} />
+  <SkeletonText variant="label" width="45%" />
+</Skeleton>
+
+<Spinner size="large" />`,
+    Demo: LoadingDemo,
+  },
+  {
+    id: 'surfaces',
+    title: 'Surfaces and text',
+    names: ['Card', 'Glass', 'Txt'],
+    about: 'Glass is Liquid Glass on an iPhone that has it, a blur on an older one and a plain surface on Android.',
+    code: `<Card tight={false} style={{ padding: 20 }}>
+  <Txt variant="sectionTitle">Saturday’s trail</Txt>
+  <Glass radius={22} tint={colors.brand}>
+    <Icon name="plus" color={colors.brandContrast} />
+  </Glass>
+</Card>`,
+    Demo: SurfacesDemo,
+  },
+];
