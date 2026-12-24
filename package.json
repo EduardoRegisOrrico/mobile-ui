@@ -1,6 +1,6 @@
 {
   "name": "@eduardoregisorrico/mobile-ui",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "React Native components for Expo apps, drawn with each app's own theme: Apple's own controls on iPhone, matching ones on Android.",
   "repository": "github:EduardoRegisOrrico/mobile-ui",
   "license": "MIT",
