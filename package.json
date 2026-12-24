@@ -1,0 +1,94 @@
+{
+  "name": "@eduardoregisorrico/mobile-ui",
+  "version": "0.5.0",
+  "description": "React Native components for Expo apps, drawn with each app's own theme: Apple's own controls on iPhone, matching ones on Android.",
+  "repository": "github:EduardoRegisOrrico/mobile-ui",
+  "license": "MIT",
+  "source": "./src/index.ts",
+  "main": "./lib/module/index.js",
+  "types": "./lib/typescript/src/index.d.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./lib/typescript/src/index.d.ts",
+      "default": "./lib/module/index.js"
+    },
+    "./composer-height": {
+      "source": "./src/composer-height.ts",
+      "types": "./lib/typescript/src/composer-height.d.ts",
+      "default": "./lib/module/composer-height.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "src"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "build": "bob build",
+    "typecheck": "tsc --noEmit",
+    "prepare": "bob build",
+    "release": "npm version patch && npm publish && git push --follow-tags"
+  },
+  "react-native-builder-bob": {
+    "source": "src",
+    "output": "lib",
+    "targets": [
+      [
+        "module",
+        {
+          "esm": true
+        }
+      ],
+      [
+        "typescript",
+        {
+          "project": "tsconfig.build.json"
+        }
+      ]
+    ]
+  },
+  "peerDependencies": {
+    "@react-native-segmented-control/segmented-control": ">=2.5.0",
+    "expo": ">=58.0.0",
+    "expo-blur": ">=58.0.0",
+    "expo-glass-effect": ">=58.0.0",
+    "expo-haptics": ">=58.0.0",
+    "expo-image": ">=58.0.0",
+    "expo-router": ">=58.0.0",
+    "expo-secure-store": ">=58.0.0",
+    "react": ">=19.0.0",
+    "react-native": ">=0.85.0",
+    "react-native-gesture-handler": ">=3.0.0",
+    "react-native-jelly-tabs": ">=0.1.0",
+    "react-native-reanimated": ">=4.0.0",
+    "react-native-safe-area-context": ">=5.0.0",
+    "react-native-svg": ">=15.0.0",
+    "react-native-worklets": ">=0.13.0"
+  },
+  "devDependencies": {
+    "@react-native-segmented-control/segmented-control": "^2.5.7",
+    "@types/react": "~19.3.0",
+    "expo": "~58.1.0",
+    "expo-blur": "~58.0.6",
+    "expo-glass-effect": "~58.0.6",
+    "expo-haptics": "~58.0.8",
+    "expo-image": "~58.0.19",
+    "expo-router": "~58.1.1",
+    "expo-secure-store": "~58.0.3",
+    "react": "^19.3.0",
+    "react-native": "^0.88.2",
+    "react-native-builder-bob": "^0.44.1",
+    "react-native-gesture-handler": "^3.5.1",
+    "react-native-jelly-tabs": "^0.1.0",
+    "react-native-reanimated": "^4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-svg": "^15.16.0",
+    "react-native-worklets": "^0.13.3",
+    "typescript": "~6.0.3"
+  }
+}

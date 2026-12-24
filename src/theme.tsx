@@ -1,0 +1,119 @@
+import { createContext, use, type ComponentType, type ReactNode } from 'react';
+import type { ColorValue, TextStyle } from 'react-native';
+
+// The components here hold the shape and the
+// motion; each app hands in its own look through `UIThemeProvider`: colours, fonts, the type scale, radii and its own
+// line icons. A component reads them with `useTheme()`, never from an app's tokens file, so a fix made here lands in
+// all of them. What only one app needs stays in that app.
+
+/**
+ * Icon names the package itself draws (a check, a chevron, close, plus, the send arrow, the mic and its stop square).
+ * Every app's icon set must have these. An app adds its own names so a prop like `ListRow`'s `icon` takes them:
+ *
+ *   declare module '@eduardoregisorrico/mobile-ui' { interface IconNames extends Record<AppIconName, true> {} }
+ */
+export interface IconNames {
+  check: true;
+  chevronRight: true;
+  close: true;
+  plus: true;
+  send: true;
+  mic: true;
+  stop: true;
+}
+export type IconName = keyof IconNames;
+
+export type IconProps = {
+  name: IconName;
+  size?: number;
+  color: ColorValue;
+  /** The app's own default when left out. The send arrow passes a thicker one so it reads on the small round button. */
+  strokeWidth?: number;
+  /** The shape washed in its own colour, for the tab in use (an app may ignore it). */
+  filled?: boolean;
+};
+
+/** Text variants every app has. An app adds its own the same way as icons (`interface TypeVariants { heading: true }`). */
+export interface TypeVariants {
+  display: true;
+  sectionTitle: true;
+  body: true;
+  label: true;
+  small: true;
+  caption: true;
+  micro: true;
+}
+export type TypeVariant = keyof TypeVariants;
+
+/** Surfaces and text, and the accent. */
+export type Colors = {
+  canvas: string;
+  surface: string;
+  /** A pressed row, a well inside a card. */
+  tint: string;
+  line: string;
+  fog: string;
+  ink: string;
+  inkSoft: string;
+  inkMuted: string;
+  /** The main action, the active tab, links. */
+  brand: string;
+  brandContrast: string;
+  /** A chosen option: the segmented control's pill, the tab bar's in the `tint` style. */
+  navActive: string;
+  /** One soft shadow (a card). */
+  shadow: string;
+  /** What floats over the content: the tab bar, the chat box. */
+  shadowFloat: string;
+  /** A loading placeholder's fill (`Bone`, `SkeletonText`). */
+  bone: string;
+};
+
+export type Theme = {
+  colors: Colors;
+  /** Placeholders, a disabled send arrow. */
+  steel: string;
+  /** What went wrong: a destructive row's ink. */
+  danger: string;
+  /** Text and icons over a photo on black. */
+  onDark: string;
+  /**
+   * A photo open in full. The `stage` behind it is dark in a dark theme too, so it is never `colors.ink`, which turns
+   * light there. The `paper` is under the picture itself: a drawing with no background of its own is black lines.
+   */
+  photo: { stage: string; paper: string };
+  /** A team note in the chat box: the box turns this colour so nobody mistakes it for a reply. */
+  note?: { bg: string; line: string };
+  /** Font family names; `display` is an optional face for the largest titles. */
+  font: { light: string; regular: string; medium: string; semibold: string; display?: string };
+  size: { body: number; label: number; compact: number; caption: number; micro: number; tiny: number };
+  leading: { body: number; input: number; small: number; caption: number };
+  type: Record<TypeVariant, TextStyle>;
+  radius: { card: number; cardTight: number; input: number; inner: number; pill: number; composer: number };
+  /** The chosen tab: a solid `brand` pill with `brandContrast` content, or the `navActive` tint with `brand` content. */
+  tabBar: 'solid' | 'tint';
+  Icon: ComponentType<IconProps>;
+};
+
+const ThemeContext = createContext<Theme | null>(null);
+
+/** At the root of the app, outside everything that draws. `theme` should be a constant, made once. */
+export function UIThemeProvider({ theme, children }: { theme: Theme; children: ReactNode }) {
+  return <ThemeContext value={theme}>{children}</ThemeContext>;
+}
+
+export function useTheme(): Theme {
+  const theme = use(ThemeContext);
+  if (!theme) throw new Error('mobile-ui: UIThemeProvider is missing at the root of the app.');
+  return theme;
+}
+
+export function useColors(): Colors {
+  return useTheme().colors;
+}
+
+/** The app's line icon, by name. */
+export function Icon(props: IconProps) {
+  const { Icon: AppIcon } = useTheme();
+  return <AppIcon {...props} />;
+}
