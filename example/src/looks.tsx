@@ -119,17 +119,18 @@ const watchDevice = (listener: () => void) => {
   const watch = Appearance.addChangeListener(listener);
   return () => watch.remove();
 };
-// The built web page cannot know the reader's setting, so it starts out dark.
-const useDevice = () => useSyncExternalStore(watchDevice, () => Appearance.getColorScheme(), () => 'dark');
+const web = Platform.OS === 'web';
+// The website is light whatever the reader's setting.
+const useDevice = () => useSyncExternalStore(watchDevice, () => (web ? 'light' : Appearance.getColorScheme()), () => 'light');
 
-/** Follows the device's light or dark setting until a look is chosen. */
+/** On a phone, follows the device's light or dark setting until a look is chosen. */
 export function LooksProvider({ children }: { children: ReactNode }) {
   const device = useDevice();
   const [chosen, choose] = useState<LookName>();
   const name = chosen ?? (device === 'light' ? 'plum' : 'night');
   // Apple's own controls take light or dark from the app, not from the theme.
   useEffect(() => {
-    if (chosen && Platform.OS !== 'web') Appearance.setColorScheme(chosen === 'night' ? 'dark' : 'light');
+    if (chosen && !web) Appearance.setColorScheme(chosen === 'night' ? 'dark' : 'light');
   }, [chosen]);
   const value = useMemo(() => ({ name, choose }), [name]);
   return (

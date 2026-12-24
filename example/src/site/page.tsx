@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { Segmented, useSetLook, useTheme } from '@eduardoregisorrico/mobile-ui';
+import { Segmented, useLook, useSetLook, useTheme } from '@eduardoregisorrico/mobile-ui';
 import { DEMOS, type Demo } from '../demos';
 import { LOOK_NAMES, useLookChoice } from '../looks';
 import SIZES from './shots.json';
@@ -8,8 +8,11 @@ import './site.css';
 const REPO = 'https://github.com/EduardoRegisOrrico/mobile-ui';
 
 const subscribe = () => () => {};
-/** False in the built page and until React has it, since only the browser knows about light and dark. */
-const useReady = () => useSyncExternalStore(subscribe, () => true, () => false);
+/** False in the built page and until the components are drawn in the Android look. */
+const useReady = () => {
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  return useLook() === 'android' && mounted;
+};
 
 /** The same component photographed on both phones. The sizes keep the page still while the pictures load. */
 function Shots({ id, title, dark }: { id: string; title: string; dark: boolean }) {
@@ -65,7 +68,7 @@ export default function Page() {
   useEffect(() => setLook('android'), [setLook]);
   const ready = useReady();
   const dark = name === 'night';
-  // The page goes light or dark with the theme. Until then it has the device's setting.
+  // The page goes dark with the Night theme.
   useEffect(() => {
     if (ready) document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
   }, [ready, dark]);

@@ -11,7 +11,7 @@ export default function Html({ children }: { children: ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="color-scheme" content="dark light" />
+        <meta name="color-scheme" content="light" />
         <title>{TITLE}</title>
         <meta name="description" content={ABOUT} />
         <meta property="og:title" content={TITLE} />

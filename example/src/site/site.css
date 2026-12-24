@@ -6,7 +6,7 @@
 }
 
 :root {
-  color-scheme: dark light;
+  color-scheme: light;
   --paper: light-dark(#fff, #0f1011);
   --ink: light-dark(#16181d, #f0f1f3);
   --muted: light-dark(#62666d, #8f949d);

@@ -17,48 +17,48 @@ there.
   </tr>
   <tr>
     <th align="left"><a href="https://mobileui.eduardoregis.tech/#tabs">Tab bar</a></th>
-    <td><a href="https://mobileui.eduardoregis.tech/#tabs"><picture><source media="(prefers-color-scheme: dark)" srcset="example/public/shots/tabs-ios-dark.webp"><img src="example/public/shots/tabs-ios-light.webp" width="320" alt="Tab bar on iPhone"></picture></a></td>
-    <td><a href="https://mobileui.eduardoregis.tech/#tabs"><picture><source media="(prefers-color-scheme: dark)" srcset="example/public/shots/tabs-android-dark.webp"><img src="example/public/shots/tabs-android-light.webp" width="320" alt="Tab bar on Android"></picture></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#tabs"><img src="example/public/shots/tabs-ios-light.webp" width="320" alt="Tab bar on iPhone"></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#tabs"><img src="example/public/shots/tabs-android-light.webp" width="320" alt="Tab bar on Android"></a></td>
   </tr>
   <tr>
     <th align="left"><a href="https://mobileui.eduardoregis.tech/#list">Grouped list</a></th>
-    <td><a href="https://mobileui.eduardoregis.tech/#list"><picture><source media="(prefers-color-scheme: dark)" srcset="example/public/shots/list-ios-dark.webp"><img src="example/public/shots/list-ios-light.webp" width="320" alt="Grouped list on iPhone"></picture></a></td>
-    <td><a href="https://mobileui.eduardoregis.tech/#list"><picture><source media="(prefers-color-scheme: dark)" srcset="example/public/shots/list-android-dark.webp"><img src="example/public/shots/list-android-light.webp" width="320" alt="Grouped list on Android"></picture></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#list"><img src="example/public/shots/list-ios-light.webp" width="320" alt="Grouped list on iPhone"></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#list"><img src="example/public/shots/list-android-light.webp" width="320" alt="Grouped list on Android"></a></td>
   </tr>
   <tr>
     <th align="left"><a href="https://mobileui.eduardoregis.tech/#swipe">Swipe row</a></th>
-    <td><a href="https://mobileui.eduardoregis.tech/#swipe"><picture><source media="(prefers-color-scheme: dark)" srcset="example/public/shots/swipe-ios-dark.webp"><img src="example/public/shots/swipe-ios-light.webp" width="320" alt="Swipe row on iPhone"></picture></a></td>
-    <td><a href="https://mobileui.eduardoregis.tech/#swipe"><picture><source media="(prefers-color-scheme: dark)" srcset="example/public/shots/swipe-android-dark.webp"><img src="example/public/shots/swipe-android-light.webp" width="320" alt="Swipe row on Android"></picture></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#swipe"><img src="example/public/shots/swipe-ios-light.webp" width="320" alt="Swipe row on iPhone"></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#swipe"><img src="example/public/shots/swipe-android-light.webp" width="320" alt="Swipe row on Android"></a></td>
   </tr>
   <tr>
     <th align="left"><a href="https://mobileui.eduardoregis.tech/#switch">Switch</a></th>
-    <td><a href="https://mobileui.eduardoregis.tech/#switch"><picture><source media="(prefers-color-scheme: dark)" srcset="example/public/shots/switch-ios-dark.webp"><img src="example/public/shots/switch-ios-light.webp" width="320" alt="Switch on iPhone"></picture></a></td>
-    <td><a href="https://mobileui.eduardoregis.tech/#switch"><picture><source media="(prefers-color-scheme: dark)" srcset="example/public/shots/switch-android-dark.webp"><img src="example/public/shots/switch-android-light.webp" width="320" alt="Switch on Android"></picture></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#switch"><img src="example/public/shots/switch-ios-light.webp" width="320" alt="Switch on iPhone"></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#switch"><img src="example/public/shots/switch-android-light.webp" width="320" alt="Switch on Android"></a></td>
   </tr>
   <tr>
     <th align="left"><a href="https://mobileui.eduardoregis.tech/#segmented">Segmented control</a></th>
-    <td><a href="https://mobileui.eduardoregis.tech/#segmented"><picture><source media="(prefers-color-scheme: dark)" srcset="example/public/shots/segmented-ios-dark.webp"><img src="example/public/shots/segmented-ios-light.webp" width="320" alt="Segmented control on iPhone"></picture></a></td>
-    <td><a href="https://mobileui.eduardoregis.tech/#segmented"><picture><source media="(prefers-color-scheme: dark)" srcset="example/public/shots/segmented-android-dark.webp"><img src="example/public/shots/segmented-android-light.webp" width="320" alt="Segmented control on Android"></picture></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#segmented"><img src="example/public/shots/segmented-ios-light.webp" width="320" alt="Segmented control on iPhone"></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#segmented"><img src="example/public/shots/segmented-android-light.webp" width="320" alt="Segmented control on Android"></a></td>
   </tr>
   <tr>
     <th align="left"><a href="https://mobileui.eduardoregis.tech/#composer">Chat box</a></th>
-    <td><a href="https://mobileui.eduardoregis.tech/#composer"><picture><source media="(prefers-color-scheme: dark)" srcset="example/public/shots/composer-ios-dark.webp"><img src="example/public/shots/composer-ios-light.webp" width="320" alt="Chat box on iPhone"></picture></a></td>
-    <td><a href="https://mobileui.eduardoregis.tech/#composer"><picture><source media="(prefers-color-scheme: dark)" srcset="example/public/shots/composer-android-dark.webp"><img src="example/public/shots/composer-android-light.webp" width="320" alt="Chat box on Android"></picture></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#composer"><img src="example/public/shots/composer-ios-light.webp" width="320" alt="Chat box on iPhone"></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#composer"><img src="example/public/shots/composer-android-light.webp" width="320" alt="Chat box on Android"></a></td>
   </tr>
   <tr>
     <th align="left"><a href="https://mobileui.eduardoregis.tech/#photo">Photo viewer</a></th>
-    <td><a href="https://mobileui.eduardoregis.tech/#photo"><picture><source media="(prefers-color-scheme: dark)" srcset="example/public/shots/photo-ios-dark.webp"><img src="example/public/shots/photo-ios-light.webp" width="320" alt="Photo viewer on iPhone"></picture></a></td>
-    <td><a href="https://mobileui.eduardoregis.tech/#photo"><picture><source media="(prefers-color-scheme: dark)" srcset="example/public/shots/photo-android-dark.webp"><img src="example/public/shots/photo-android-light.webp" width="320" alt="Photo viewer on Android"></picture></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#photo"><img src="example/public/shots/photo-ios-light.webp" width="320" alt="Photo viewer on iPhone"></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#photo"><img src="example/public/shots/photo-android-light.webp" width="320" alt="Photo viewer on Android"></a></td>
   </tr>
   <tr>
     <th align="left"><a href="https://mobileui.eduardoregis.tech/#loading">Loading</a></th>
-    <td><a href="https://mobileui.eduardoregis.tech/#loading"><picture><source media="(prefers-color-scheme: dark)" srcset="example/public/shots/loading-ios-dark.webp"><img src="example/public/shots/loading-ios-light.webp" width="320" alt="Loading on iPhone"></picture></a></td>
-    <td><a href="https://mobileui.eduardoregis.tech/#loading"><picture><source media="(prefers-color-scheme: dark)" srcset="example/public/shots/loading-android-dark.webp"><img src="example/public/shots/loading-android-light.webp" width="320" alt="Loading on Android"></picture></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#loading"><img src="example/public/shots/loading-ios-light.webp" width="320" alt="Loading on iPhone"></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#loading"><img src="example/public/shots/loading-android-light.webp" width="320" alt="Loading on Android"></a></td>
   </tr>
   <tr>
     <th align="left"><a href="https://mobileui.eduardoregis.tech/#surfaces">Surfaces and text</a></th>
-    <td><a href="https://mobileui.eduardoregis.tech/#surfaces"><picture><source media="(prefers-color-scheme: dark)" srcset="example/public/shots/surfaces-ios-dark.webp"><img src="example/public/shots/surfaces-ios-light.webp" width="320" alt="Surfaces and text on iPhone"></picture></a></td>
-    <td><a href="https://mobileui.eduardoregis.tech/#surfaces"><picture><source media="(prefers-color-scheme: dark)" srcset="example/public/shots/surfaces-android-dark.webp"><img src="example/public/shots/surfaces-android-light.webp" width="320" alt="Surfaces and text on Android"></picture></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#surfaces"><img src="example/public/shots/surfaces-ios-light.webp" width="320" alt="Surfaces and text on iPhone"></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#surfaces"><img src="example/public/shots/surfaces-android-light.webp" width="320" alt="Surfaces and text on Android"></a></td>
   </tr>
 </table>
 
