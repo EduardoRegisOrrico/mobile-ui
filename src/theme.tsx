@@ -59,7 +59,7 @@ export type Colors = {
   /** The main action, the active tab, links. */
   brand: string;
   brandContrast: string;
-  /** A chosen option: the segmented control's pill, the tab bar's in the `tint` style. */
+  /** A chosen option: the segmented control's pill and the tab bar's, in their `tint` style. */
   navActive: string;
   /** One soft shadow (a card). */
   shadow: string;
@@ -92,6 +92,11 @@ export type Theme = {
   radius: { card: number; cardTight: number; input: number; inner: number; pill: number; composer: number };
   /** The chosen tab: a solid `brand` pill with `brandContrast` content, or the `navActive` tint with `brand` content. */
   tabBar: 'solid' | 'tint';
+  /**
+   * The chosen view of a `Segmented`: a solid `brand` pill with `brandContrast` text, or `tint` (when left out), Apple's
+   * own colours on an iPhone and the `navActive` tint with `brand` text on Android.
+   */
+  segmented?: 'solid' | 'tint';
   Icon: ComponentType<IconProps>;
 };
 
