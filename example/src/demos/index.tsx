@@ -116,8 +116,8 @@ export const DEMOS: Demo[] = [
   {
     id: 'tabs',
     title: 'Tab bar',
-    names: ['AppTabs', 'TabBar'],
-    about: 'On iPhone, AppTabs shows Apple’s own bar. On Android it draws this one, whose pill stretches toward the tab you pick.',
+    names: ['AppTabs', 'TabBar', 'FloatingAction'],
+    about: 'On iPhone, AppTabs shows Apple’s own bar. On Android it draws this one, whose pill stretches toward the tab you pick. The round button beside the tabs opens something over the screen, and the bar leaves its place to it.',
     hint: 'Tap from one end to the other.',
     code: `// app/(tabs)/_layout.tsx
 <AppTabs
@@ -130,6 +130,8 @@ export const DEMOS: Demo[] = [
     },
     // …
   ]}
+  action={{ name: 'new', title: 'New', icon: (icon) => <Icon name="plus" {...icon} />, ios: { sf: 'plus' }, onPress: open }}
+  hidden={isOpen}
 />`,
     Demo: TabsDemo,
   },

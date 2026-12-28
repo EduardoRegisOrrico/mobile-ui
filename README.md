@@ -119,7 +119,7 @@ declare module '@eduardoregisorrico/mobile-ui' {
 
 | | |
 | --- | --- |
-| Tabs | `AppTabs` picks Apple's bar on iPhone and `TabBar`, whose pill stretches like jelly, on Android |
+| Tabs | `AppTabs` picks Apple's bar on iPhone and `TabBar`, whose pill stretches like jelly, on Android. Its `action` is a round button beside the tabs that opens something over the screen, `hidden` slides the bar away meanwhile, and `FloatingAction` is the same button on a screen with no bar |
 | Lists | `ListGroup`, `ListRow`, `InfoRow`, `SwipeRow`, `SegmentedList` |
 | Controls | `Switch`, `Segmented` |
 | Chat | `ComposerBox`, `ToolButton`, `AttachMenuButton`, `FloatingDock` |

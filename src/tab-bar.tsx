@@ -1,10 +1,15 @@
 import { requireOptionalNativeModule } from 'expo';
+import { Image } from 'expo-image';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { useMemo, type ReactNode } from 'react';
-import { View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { useEffect, useMemo, type ReactNode } from 'react';
+import { Pressable, View, type ColorValue } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { JellyTabBarHeadless, type TabBarColors, type TabsItem } from 'react-native-jelly-tabs';
-import { TAB_BAR_HEIGHT, TAB_BAR_SIDE, TAB_BAR_TRACK, tabBarWidth, useKeyboardShown, useTabBarBottom } from './floating';
+import type { AppTabAction } from './app-tabs';
+import { Glass } from './glass';
+import { useLook } from './look';
+import { FLOAT_GAP, TAB_BAR_HEIGHT, TAB_BAR_SIDE, TAB_BAR_TRACK, tabBarWidth, useKeyboardShown, useTabBarBottom } from './floating';
+import { spring } from './physics';
 import { PillTabBar, tabColors } from './pill-tab-bar';
 import { useTheme } from './theme';
 
@@ -18,6 +23,9 @@ const ICON = 22;
  */
 const jellyAvailable = process.env.EXPO_OS !== 'android' || requireOptionalNativeModule('ReactNativeJellyTabs') !== null;
 
+/** What the round button beside the bar needs of `AppTabAction`. */
+export type TabBarAction = { title: string; icon: (props: { focused: boolean; color: ColorValue; size: number }) => ReactNode; onPress: () => void };
+
 /**
  * Our tab bar, on Android and on an iPhone previewing Android (`AppTabs` picks it; a normal iPhone gets Apple's):
  * react-native-jelly-tabs' pill that stretches and snaps to the tapped tab,
@@ -27,7 +35,7 @@ const jellyAvailable = process.env.EXPO_OS !== 'android' || requireOptionalNativ
  * React Navigation's `navigation` object, which Expo Router 58's tabs no longer pass, so the
  * headless bar is wired here.
  */
-export function TabBar(props: BottomTabBarProps) {
+export function TabBar({ action, hidden = false, ...props }: BottomTabBarProps & { action?: TabBarAction; hidden?: boolean }) {
   const keyboard = useKeyboardShown();
   // The jelly pill runs its own frame loop, which ignores Reduce Motion; our pill bar jumps instead.
   const reduceMotion = useReducedMotion();
@@ -35,7 +43,7 @@ export function TabBar(props: BottomTabBarProps) {
   // the keyboard over the bar.
   if (keyboard && process.env.EXPO_OS === 'android') return null;
   return (
-    <FloatingTabBar count={props.state.routes.length}>
+    <FloatingTabBar count={props.state.routes.length} hidden={hidden} beside={action && <ActionButton {...action} />}>
       {jellyAvailable && !reduceMotion ? <JellyBar {...props} /> : <PillTabBar {...props} />}
     </FloatingTabBar>
   );
@@ -45,14 +53,101 @@ export function TabBar(props: BottomTabBarProps) {
  * Lifts the bar out of the layout and pins it to the bottom of the screen, so the tabs' screens
  * run to the edge and their content scrolls under it. Sized like Apple's bar: as wide as its
  * `count` tabs (`tabBarWidth`) and centred, never wider than the screen less `TAB_BAR_SIDE`; without
- * `count`, the full width. Only the bar takes touches, so a tap beside it reaches the row underneath.
+ * `count`, the full width. With something `beside` it the two go to the screen's sides, as Apple's do. `hidden` slides
+ * them off the screen. Only what is drawn takes touches, so a tap beside it reaches the row underneath.
  */
-export function FloatingTabBar({ children, count }: { children: ReactNode; count?: number }) {
+export function FloatingTabBar({ children, count, beside, hidden = false }: { children: ReactNode; count?: number; beside?: ReactNode; hidden?: boolean }) {
   const bottom = useTabBarBottom();
+  const slide = useSlideAway(hidden, TAB_BAR_HEIGHT + bottom + 24);
   return (
-    <View style={{ position: 'absolute', left: TAB_BAR_SIDE, right: TAB_BAR_SIDE, bottom, height: TAB_BAR_HEIGHT, alignItems: 'center', pointerEvents: 'box-none' }}>
-      <View style={{ width: count ? tabBarWidth(count) : '100%', maxWidth: '100%', height: TAB_BAR_HEIGHT }}>{children}</View>
-    </View>
+    <Animated.View
+      accessibilityElementsHidden={hidden}
+      importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
+      style={[
+        { position: 'absolute', left: TAB_BAR_SIDE, right: TAB_BAR_SIDE, bottom, height: TAB_BAR_HEIGHT, flexDirection: 'row', justifyContent: beside ? 'space-between' : 'center', gap: FLOAT_GAP, pointerEvents: hidden ? 'none' : 'box-none' },
+        slide,
+      ]}
+    >
+      <View style={{ width: count ? tabBarWidth(count) : '100%', maxWidth: '100%', flexShrink: 1, height: TAB_BAR_HEIGHT }}>{children}</View>
+      {beside}
+    </Animated.View>
+  );
+}
+
+/** Apple's round button beside its bar: 62 across, 21 from the side and from the bottom (iOS 27). */
+const APPLE_ACTION = 62;
+const APPLE_EDGE = 21;
+const APPLE_ICON = 28;
+
+/**
+ * The bar's round button (`AppTabs`' `action`) on a screen with no bar under it, one pushed over the tabs: same place,
+ * same size and icon, so it seems to stay where it was. Glass and the SF Symbol on an iPhone, the bar's surface elsewhere. `hidden` slides it off
+ * the screen, as the bar goes.
+ */
+export function FloatingAction({ action, hidden = false }: { action: AppTabAction; hidden?: boolean }) {
+  const { colors: c } = useTheme();
+  const ios = useLook() === 'ios' && process.env.EXPO_OS === 'ios';
+  const keyboard = useKeyboardShown();
+  const bottom = useTabBarBottom();
+  const slide = useSlideAway(hidden, TAB_BAR_HEIGHT + bottom + 24);
+  // As the bar: Android's keyboard would lift it over what is being typed.
+  if (keyboard && process.env.EXPO_OS === 'android') return null;
+  return (
+    <Animated.View
+      accessibilityElementsHidden={hidden}
+      importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
+      style={[{ position: 'absolute', right: ios ? APPLE_EDGE : TAB_BAR_SIDE, bottom: ios ? Math.max(bottom, APPLE_EDGE) : bottom, pointerEvents: hidden ? 'none' : 'box-none' }, slide]}
+    >
+      {ios ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={action.title} onPress={action.onPress} style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+          <Glass radius={APPLE_ACTION / 2} style={{ width: APPLE_ACTION, height: APPLE_ACTION }}>
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+              <Image source={`sf:${action.ios.sf}`} tintColor={c.ink} style={{ width: APPLE_ICON, height: APPLE_ICON }} />
+            </View>
+          </Glass>
+        </Pressable>
+      ) : (
+        <ActionButton title={action.title} icon={action.icon} onPress={action.onPress} />
+      )}
+    </Animated.View>
+  );
+}
+
+/** Down past the screen's edge and back, with room for the shadow in `distance`. */
+function useSlideAway(hidden: boolean, distance: number) {
+  const away = useSharedValue(hidden ? 1 : 0);
+  useEffect(() => {
+    away.set(withSpring(hidden ? 1 : 0, spring(320)));
+  }, [hidden, away]);
+  return useAnimatedStyle(() => ({ transform: [{ translateY: away.get() * distance }] }));
+}
+
+function ActionIcon({ icon }: Pick<TabBarAction, 'icon'>) {
+  const { colors: c } = useTheme();
+  return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>{icon({ focused: false, color: c.brand, size: ICON + 2 })}</View>;
+}
+
+/** The round button beside the tabs: the bar's own surface and height, its icon in `brand`. */
+function ActionButton({ title, icon, onPress }: TabBarAction) {
+  const { colors: c } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        width: TAB_BAR_HEIGHT,
+        height: TAB_BAR_HEIGHT,
+        borderRadius: TAB_BAR_HEIGHT / 2,
+        borderWidth: 1,
+        borderColor: c.line,
+        backgroundColor: c.surface,
+        boxShadow: c.shadowFloat,
+        transform: [{ scale: pressed ? 0.96 : 1 }],
+      })}
+    >
+      <ActionIcon icon={icon} />
+    </Pressable>
   );
 }
 
