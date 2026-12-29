@@ -122,7 +122,7 @@ declare module '@eduardoregisorrico/mobile-ui' {
 | Tabs | `AppTabs` picks Apple's bar on iPhone and `TabBar`, whose pill stretches like jelly, on Android. Its `action` is a round button beside the tabs that opens something over the screen, `hidden` slides the bar away meanwhile, and `FloatingAction` is the same button on a screen with no bar |
 | Lists | `ListGroup`, `ListRow`, `InfoRow`, `SwipeRow`, `SegmentedList` |
 | Controls | `Switch`, `Segmented` |
-| Chat | `ComposerBox`, `ToolButton`, `AttachMenuButton`, `FloatingDock` |
+| Chat | `ComposerBox`, `ToolButton`, `AttachMenuButton`, `FloatingDock`. On an iPhone the box is Liquid Glass with the theme's `composer: 'glass'`, and with `edge` its corners follow the screen's, or the send button's while it sits on the keyboard; without the keyboard it is one row, with the text between the buttons. What an app puts in `attachments` takes its own from `useAttachmentCorner` |
 | Photos | `PhotoButton` opens a thumbnail into the full photo, with zoom; `PhotoViewer` for a row with no thumbnail |
 | Loading | `Spinner`, `Skeleton`, `SkeletonText`, `Bone` |
 | Surfaces and text | `Card`, `Glass`, `Txt` |

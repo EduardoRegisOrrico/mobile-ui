@@ -97,6 +97,8 @@ export type Theme = {
    * own colours on an iPhone and the `navActive` tint with `brand` text on Android.
    */
   segmented?: 'solid' | 'tint';
+  /** The chat box on an iPhone: Liquid Glass, as the bar and the header's buttons, or the `surface` box Android has (when left out). */
+  composer?: 'glass' | 'solid';
   Icon: ComponentType<IconProps>;
 };
 

@@ -1,5 +1,5 @@
 import { createContext, use, useEffect, useState } from 'react';
-import { Keyboard } from 'react-native';
+import { Keyboard, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // The tab bar and the chat composers float over the screen: nothing paints a strip behind
@@ -39,6 +39,23 @@ const IPHONE_DIP = 15;
 export function useTabBarBottom(): number {
   const inset = useSafeAreaInsets().bottom;
   return Math.max(process.env.EXPO_OS === 'ios' ? inset - IPHONE_DIP : inset, 12);
+}
+
+/** The radius of an iPhone's screen corners by its width in points, from Apple's own device profiles. No API tells it. */
+const SCREEN_CORNER: Record<number, number> = { 375: 39, 390: 47, 393: 55, 402: 62, 414: 41, 420: 62, 428: 53, 430: 55, 440: 62 };
+/** A size not listed is a newer iPhone. */
+const NEWEST_CORNER = 62;
+
+/**
+ * The radius of the phone's own screen corners, 0 on an iPhone with square ones and on Android. What floats `gap` from
+ * the edges follows them with a radius of this less `gap`: the two curves then run side by side.
+ */
+export function useScreenCorner(): number {
+  const { width, height } = useWindowDimensions();
+  const inset = useSafeAreaInsets().bottom;
+  // Only an iPhone with a home button has no inset under it, and that one's corners are square.
+  if (process.env.EXPO_OS !== 'ios' || inset === 0) return 0;
+  return SCREEN_CORNER[Math.round(Math.min(width, height))] ?? NEWEST_CORNER;
 }
 
 /** Set by `AppTabs` around its screens while the bar is the iPhone's own. */

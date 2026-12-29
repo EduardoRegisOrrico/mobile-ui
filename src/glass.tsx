@@ -2,6 +2,7 @@ import { BlurView } from 'expo-blur';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useLook } from './look';
 import { useColors } from './theme';
 
@@ -12,14 +13,26 @@ import { useColors } from './theme';
 const LIQUID_GLASS = process.env.EXPO_OS === 'ios' && isLiquidGlassAvailable();
 const BLUR = process.env.EXPO_OS === 'ios';
 
+const MorphGlass = Animated.createAnimatedComponent(GlassView);
+const MorphBlur = Animated.createAnimatedComponent(BlurView);
+
+/** A `radius` that changes gets there in about the time the keyboard takes, instead of jumping. At once with Reduce Motion. */
+export function useMorphRadius() {
+  const still = useReducedMotion();
+  return { transitionProperty: 'borderRadius', transitionDuration: still ? 0 : 250, transitionTimingFunction: 'ease-out' } as const;
+}
+
 export function Glass({
   radius,
+  morph = false,
   tint,
   interactive = true,
   style,
   children,
 }: {
   radius: number;
+  /** For a shape whose `radius` changes while it is on screen: it moves to the new one (`useMorphRadius`). */
+  morph?: boolean;
   /** Tints the glass (the header's main action, in `brand`); the fallbacks fill with it. */
   tint?: string;
   /** Liquid Glass reacts to the finger on its own (the system's press glow). */
@@ -30,20 +43,36 @@ export function Glass({
   const c = useColors();
   const ios = useLook() === 'ios';
   const shape: ViewStyle = { borderRadius: radius, borderCurve: 'continuous' };
+  const moves = useMorphRadius();
 
   if (ios && LIQUID_GLASS) {
-    return (
-      <GlassView glassEffectStyle="regular" colorScheme="light" isInteractive={interactive} tintColor={tint} style={[shape, style]}>
+    const glass = { glassEffectStyle: 'regular', colorScheme: 'light', isInteractive: interactive, tintColor: tint } as const;
+    return morph ? (
+      <MorphGlass {...glass} style={[shape, moves, style]}>
+        {children}
+      </MorphGlass>
+    ) : (
+      <GlassView {...glass} style={[shape, style]}>
         {children}
       </GlassView>
     );
   }
 
   if (ios && BLUR) {
-    return (
-      <BlurView intensity={60} tint="systemChromeMaterialLight" style={[shape, { overflow: 'hidden' }, style]}>
+    const blur = { intensity: 60, tint: 'systemChromeMaterialLight' } as const;
+    const inside = (
+      <>
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: tint ?? 'rgba(255, 255, 255, 0.35)' }]} />
         {children}
+      </>
+    );
+    return morph ? (
+      <MorphBlur {...blur} style={[shape, { overflow: 'hidden' }, moves, style]}>
+        {inside}
+      </MorphBlur>
+    ) : (
+      <BlurView {...blur} style={[shape, { overflow: 'hidden' }, style]}>
+        {inside}
       </BlurView>
     );
   }
