@@ -23,3 +23,6 @@ export * from './composer-box';
 export * from './pill-tab-bar';
 export * from './tab-bar';
 export * from './app-tabs';
+export * from './header-controls';
+export * from './sheet-state';
+export * from './assistant-sheet';

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useLook } from './look';
-import { useColors } from './theme';
+import { useTheme } from './theme';
 
 // The floating header controls are glass. On an iPhone with Liquid Glass (iOS 26+) it is the system's own material; on an older
 // iPhone a light blur; on Android (and an iPhone previewing it, `useLook`) the floating `surface`
@@ -40,13 +40,13 @@ export function Glass({
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
 }) {
-  const c = useColors();
+  const { colors: c, scheme = 'light' } = useTheme();
   const ios = useLook() === 'ios';
   const shape: ViewStyle = { borderRadius: radius, borderCurve: 'continuous' };
   const moves = useMorphRadius();
 
   if (ios && LIQUID_GLASS) {
-    const glass = { glassEffectStyle: 'regular', colorScheme: 'light', isInteractive: interactive, tintColor: tint } as const;
+    const glass = { glassEffectStyle: 'regular', colorScheme: scheme, isInteractive: interactive, tintColor: tint } as const;
     return morph ? (
       <MorphGlass {...glass} style={[shape, moves, style]}>
         {children}
@@ -59,10 +59,10 @@ export function Glass({
   }
 
   if (ios && BLUR) {
-    const blur = { intensity: 60, tint: 'systemChromeMaterialLight' } as const;
+    const blur = { intensity: 60, tint: scheme === 'dark' ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight' } as const;
     const inside = (
       <>
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: tint ?? 'rgba(255, 255, 255, 0.35)' }]} />
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: tint ?? (scheme === 'dark' ? 'rgba(0, 0, 0, 0.35)' : 'rgba(255, 255, 255, 0.35)') }]} />
         {children}
       </>
     );

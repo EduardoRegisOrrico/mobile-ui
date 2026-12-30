@@ -70,7 +70,7 @@ export function PhotoThumb({ width = 220 }: { width?: number }) {
   );
 }
 
-export function Composer({ onSend }: { onSend?: (text: string) => void }) {
+export function Composer({ placeholder = 'Message', edge, onSend }: { placeholder?: string; edge?: number; onSend?: (text: string) => void }) {
   const { colors: c } = useTheme();
   const [text, setText] = useState('');
   const [listening, setListening] = useState(false);
@@ -91,8 +91,9 @@ export function Composer({ onSend }: { onSend?: (text: string) => void }) {
     <ComposerBox
       value={text}
       onChangeText={setText}
-      placeholder="Message"
-      label="Message"
+      placeholder={placeholder}
+      label={placeholder}
+      edge={edge}
       canSend={!busy && !listening && text.trim().length > 0}
       busy={busy}
       sendLabel="Send"

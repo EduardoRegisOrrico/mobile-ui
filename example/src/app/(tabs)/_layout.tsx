@@ -1,4 +1,5 @@
-import { AppTabs, Icon, type AppTab, type IconName, type TabIconProps } from '@eduardoregisorrico/mobile-ui';
+import { AppTabs, Icon, useSheetStage, type AppTab, type IconName, type TabIconProps } from '@eduardoregisorrico/mobile-ui';
+import { ASSISTANT, assistant } from '../../assistant';
 
 const icon = (name: IconName) => ({ focused, color, size }: TabIconProps) => <Icon name={name} filled={focused} color={color} size={size} />;
 
@@ -9,5 +10,5 @@ const TABS: AppTab[] = [
 ];
 
 export default function Tabs() {
-  return <AppTabs tabs={TABS} />;
+  return <AppTabs tabs={TABS} action={ASSISTANT} hidden={useSheetStage(assistant) !== 'closed'} />;
 }

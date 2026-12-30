@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { createContext, use, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { Easing, interpolate, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { AttachRoomContext } from './attach-room';
 import { COMPOSER_FIELD_MAX, COMPOSER_FIELD_PAD_BOTTOM, COMPOSER_FIELD_PAD_TOP, composerFieldHeight, composerFieldMin } from './composer-height';
 import { useKeyboardShown, useScreenCorner } from './floating';
 import { Glass, useMorphRadius } from './glass';
@@ -339,7 +340,7 @@ export function ComposerBox({
           ]}
         >
           <View onLayout={(e) => setToolsWidth(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-            {tools}
+            <AttachRoomContext value={pill ? inset + (row - BUTTON) / 2 : null}>{tools}</AttachRoomContext>
           </View>
           <View pointerEvents="none" style={{ flex: 1 }} />
           {mic && <MicButton mic={mic} disabled={busy} side={button} />}

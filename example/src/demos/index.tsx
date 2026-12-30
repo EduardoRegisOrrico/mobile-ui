@@ -1,6 +1,7 @@
 import { useState, type ComponentType } from 'react';
 import { View } from 'react-native';
 import { Bone, Card, Glass, Icon, InfoRow, ListGroup, ListRow, Segmented, Skeleton, SkeletonText, Spinner, Switch, Txt, useTheme } from '@eduardoregisorrico/mobile-ui';
+import { AssistantDemo } from './assistant';
 import { Composer, MessageRow, PhotoThumb, useMessages } from './pieces';
 import { TabsDemo } from './tabs';
 
@@ -200,6 +201,31 @@ export const DEMOS: Demo[] = [
   tools={<AttachMenuButton label="Attach" items={items} />}
 />`,
     Demo: Composer,
+  },
+  {
+    id: 'assistant',
+    title: 'Assistant sheet',
+    names: ['AssistantSheet', 'createSheet', 'useSheetStage', 'useSheetRoom', 'HeaderTitle', 'HeaderButton'],
+    about: 'An assistant over any screen. Its button puts a chat box where the tab bar was, and the conversation opens from it to half of the screen or nearly all. The page behind stays in use.',
+    hint: 'Press the round button, ask something, then drag the sheet by its title.',
+    code: `const assistant = createSheet();
+
+// app/_layout.tsx, after the Stack
+<AssistantSheet
+  sheet={assistant}
+  action={{ name: 'assistant', title: 'Assistant', icon, ios: { sf: 'safari' }, onPress: () => assistant.show('bar') }}
+  button={inTabs ? 'tabs' : 'alone'}
+  enabled={signedIn}
+  page={usePathname()}
+  title="Guide"
+  subtitle={conversation.title}
+  labels={{ open: 'Open the conversation', lower: 'Lower the conversation', close: 'Close the guide' }}
+  box={<Composer edge={SHEET_SIDE} onSend={ask} />}
+>
+  <Conversation />
+</AssistantSheet>`,
+    Demo: AssistantDemo,
+    bleed: true,
   },
   {
     id: 'photo',

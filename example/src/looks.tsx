@@ -9,7 +9,9 @@ import Camera from 'lucide-react-native/icons/camera';
 import Check from 'lucide-react-native/icons/check';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Clock from 'lucide-react-native/icons/clock';
+import Compass from 'lucide-react-native/icons/compass';
 import File from 'lucide-react-native/icons/file';
+import History from 'lucide-react-native/icons/history';
 import Image from 'lucide-react-native/icons/image';
 import Inbox from 'lucide-react-native/icons/inbox';
 import LayoutGrid from 'lucide-react-native/icons/layout-grid';
@@ -17,6 +19,7 @@ import Mic from 'lucide-react-native/icons/mic';
 import Plus from 'lucide-react-native/icons/plus';
 import Settings from 'lucide-react-native/icons/settings';
 import Square from 'lucide-react-native/icons/square';
+import SquarePen from 'lucide-react-native/icons/square-pen';
 import Trash2 from 'lucide-react-native/icons/trash-2';
 import X from 'lucide-react-native/icons/x';
 import { UIThemeProvider, type IconProps, type Theme } from '@eduardoregisorrico/mobile-ui';
@@ -27,7 +30,7 @@ const ICONS = {
   // The seven the package draws itself.
   check: Check, chevronRight: ChevronRight, close: X, plus: Plus, send: ArrowUp, mic: Mic, stop: Square,
   // This app's own.
-  archive: Archive, bell: Bell, camera: Camera, clock: Clock, file: File, grid: LayoutGrid, image: Image, inbox: Inbox, settings: Settings, trash: Trash2,
+  archive: Archive, bell: Bell, camera: Camera, clock: Clock, compass: Compass, compose: SquarePen, file: File, grid: LayoutGrid, history: History, image: Image, inbox: Inbox, settings: Settings, trash: Trash2,
 } satisfies Record<string, LucideIcon>;
 
 type Name = keyof typeof ICONS;
@@ -45,7 +48,7 @@ type Face = { light: string; regular: string; medium: string; semibold: string }
 const INTER: Face = { light: 'Inter_300Light', regular: 'Inter_400Regular', medium: 'Inter_500Medium', semibold: 'Inter_600SemiBold' };
 const NUNITO: Face = { light: 'Nunito_400Regular', regular: 'Nunito_500Medium', medium: 'Nunito_700Bold', semibold: 'Nunito_800ExtraBold' };
 
-type Choices = Pick<Theme, 'colors' | 'steel' | 'danger' | 'radius' | 'tabBar'> & { font: Face };
+type Choices = Pick<Theme, 'colors' | 'steel' | 'danger' | 'radius' | 'tabBar' | 'scheme'> & { font: Face };
 
 function look({ font, ...rest }: Choices): Theme {
   return {
@@ -77,10 +80,11 @@ export const LOOKS = {
       ink: '#1f1724', inkSoft: '#5d5264', inkMuted: '#7d7284',
       brand: '#5b2a86', brandContrast: '#ffffff', navActive: '#ece3f4', bone: '#e9e4ec',
       shadow: '0 1px 2px rgba(31, 23, 36, 0.05)', shadowFloat: '0 8px 24px rgba(31, 23, 36, 0.12)',
+      shadowSheet: '0 -1px 0 rgba(31, 23, 36, 0.05), 0 -8px 32px rgba(31, 23, 36, 0.14)',
     },
     steel: '#978c9d',
     danger: '#b3261e',
-    radius: { card: 24, cardTight: 18, input: 14, inner: 8, pill: 999, composer: 24 },
+    radius: { card: 24, cardTight: 18, input: 14, inner: 8, pill: 999, composer: 24, sheet: 24 },
   }),
   moss: look({
     font: NUNITO,
@@ -90,23 +94,26 @@ export const LOOKS = {
       ink: '#1d2417', inkSoft: '#525c48', inkMuted: '#6e7863',
       brand: '#3d6b2e', brandContrast: '#fffffb', navActive: '#dfebd4', bone: '#e2e6d6',
       shadow: '0 1px 2px rgba(29, 36, 23, 0.06)', shadowFloat: '0 8px 24px rgba(29, 36, 23, 0.12)',
+      shadowSheet: '0 -1px 0 rgba(29, 36, 23, 0.05), 0 -8px 32px rgba(29, 36, 23, 0.14)',
     },
     steel: '#8c957f',
     danger: '#a93a1c',
-    radius: { card: 32, cardTight: 26, input: 20, inner: 12, pill: 999, composer: 30 },
+    radius: { card: 32, cardTight: 26, input: 20, inner: 12, pill: 999, composer: 30, sheet: 32 },
   }),
   night: look({
     font: INTER,
+    scheme: 'dark',
     tabBar: 'tint',
     colors: {
       canvas: '#121214', surface: '#1d1d21', tint: '#28282d', line: '#33333a', fog: '#28282d',
       ink: '#f3f2f0', inkSoft: '#b9b7b4', inkMuted: '#95938f',
       brand: '#ffa45c', brandContrast: '#231306', navActive: '#40301f', bone: '#2c2c32',
       shadow: '0 1px 2px rgba(0, 0, 0, 0.3)', shadowFloat: '0 8px 24px rgba(0, 0, 0, 0.45)',
+      shadowSheet: '0 -1px 0 rgba(255, 255, 255, 0.08), 0 -8px 32px rgba(0, 0, 0, 0.5)',
     },
     steel: '#7c7a77',
     danger: '#ff8a7a',
-    radius: { card: 16, cardTight: 12, input: 10, inner: 6, pill: 999, composer: 16 },
+    radius: { card: 16, cardTight: 12, input: 10, inner: 6, pill: 999, composer: 16, sheet: 20 },
   }),
 } satisfies Record<string, Theme>;
 

@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
-import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Modal, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { use, useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { Keyboard, Modal, Pressable, StyleSheet, View, useWindowDimensions, type KeyboardEvent } from 'react-native';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -12,6 +12,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
+import { AttachRoomContext } from './attach-room';
+import { spring } from './physics';
 import { Txt } from './text';
 import { Icon, useTheme, type IconName } from './theme';
 
@@ -31,7 +33,10 @@ const MENU_WIDTH = 228;
 const ITEM_HEIGHT = 52;
 const MENU_PAD_Y = 8;
 const GUTTER = 16;
-const GAP_ABOVE_BUTTON = 52;
+/** From the menu down to the chat box. */
+const GAP = 8;
+/** From the button up to the top of a box with one line of text over it. */
+const UNDER_TEXT = 44;
 
 const SPRING_IN = { duration: 360, dampingRatio: 0.82 } as const;
 const SPRING_OUT = { duration: 260, dampingRatio: 1 } as const;
@@ -40,8 +45,6 @@ function mix(t: number, a: number, b: number) {
   'worklet';
   return a + (b - a) * t;
 }
-
-type Anchor = { x: number; y: number; w: number; h: number };
 
 export function AttachMenuButton({
   items,
@@ -61,43 +64,79 @@ export function AttachMenuButton({
   const pendingAction = useRef<(() => void) | null>(null);
 
   const [mounted, setMounted] = useState(false);
-  const [anchor, setAnchor] = useState<Anchor>({ x: GUTTER, y: screenH - 120, w: BUTTON_SIZE, h: BUTTON_SIZE });
+  /** Where the button is on the screen. */
+  const buttonX = useSharedValue(GUTTER);
+  const buttonY = useSharedValue(screenH - 120);
+  const above = (use(AttachRoomContext) ?? UNDER_TEXT) + GAP;
+  const lift = useSharedValue(above);
 
   const progress = useSharedValue(0);
   const menuHeight = items.length * ITEM_HEIGHT + MENU_PAD_Y * 2;
   const bottomClearance = Math.max(insets.bottom, GUTTER);
 
-  // Target menu rect: sits cleanly above the composer box, aligned with its left edge.
-  const targetX = Math.max(12, Math.min(anchor.x - 6, screenW - MENU_WIDTH - GUTTER));
-  const preferredTop = anchor.y - menuHeight - GAP_ABOVE_BUTTON;
   const minTop = insets.top + GUTTER;
   const maxTop = screenH - menuHeight - bottomClearance;
-  const targetY = Math.max(minTop, Math.min(preferredTop, maxTop));
-
-  const startX = anchor.x + (anchor.w - BUTTON_SIZE) / 2;
-  const startY = anchor.y + (anchor.h - BUTTON_SIZE) / 2;
 
   const finishClose = useCallback(() => {
     setMounted(false);
   }, []);
 
+  const findButton = useCallback(
+    (found: (x: number, y: number) => void) => {
+      const missing = () => found(GUTTER, screenH - 120);
+      if (!triggerRef.current) return missing();
+      // `measureInWindow` leaves Android's status bar out, which the Modal has.
+      triggerRef.current.measure((_x, _y, w, h, x, y) => {
+        if (w > 0 && h > 0) found(x + (w - BUTTON_SIZE) / 2, y + (h - BUTTON_SIZE) / 2);
+        else missing();
+      });
+    },
+    [screenH],
+  );
+
   const openMenu = useCallback(() => {
     if (disabled) return;
     if (process.env.EXPO_OS === 'ios') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    const openAt = (rect: Anchor) => {
-      setAnchor(rect);
+    findButton((x, y) => {
+      buttonX.set(x);
+      buttonY.set(y);
       setMounted(true);
       progress.set(reduced ? 1 : withSpring(1, SPRING_IN));
-    };
-    if (triggerRef.current) {
-      triggerRef.current.measureInWindow((x, y, w, h) => {
-        if (w > 0 && h > 0) openAt({ x, y, w, h });
-        else openAt({ x: GUTTER, y: screenH - 120, w: BUTTON_SIZE, h: BUTTON_SIZE });
+    });
+  }, [disabled, findButton, buttonX, buttonY, progress, reduced]);
+
+  // The Modal sends the keyboard away, and the chat box comes down with it: the menu goes along, or it would stay where
+  // the button was over the keyboard.
+  useEffect(() => {
+    if (!mounted) return;
+    let frame = 0;
+    const follow = ({ duration }: KeyboardEvent) => {
+      const move = spring(duration || 250);
+      const go = () =>
+        findButton((x, y) => {
+          buttonX.set(withSpring(x, move));
+          buttonY.set(withSpring(y, move));
+        });
+      // Measured once the screen is laid out without the keyboard, which is its place at the end of the move, not on the way.
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(go);
       });
-    } else {
-      openAt({ x: GUTTER, y: screenH - 120, w: BUTTON_SIZE, h: BUTTON_SIZE });
-    }
-  }, [disabled, progress, reduced, screenH]);
+    };
+    // Android has only the second. On an iPhone it corrects the first, if the box took longer to settle.
+    const going = Keyboard.addListener('keyboardWillHide', follow);
+    const gone = Keyboard.addListener('keyboardDidHide', follow);
+    return () => {
+      cancelAnimationFrame(frame);
+      going.remove();
+      gone.remove();
+    };
+  }, [mounted, findButton, buttonX, buttonY]);
+
+  // The box closes to one row when the keyboard goes, with less of it over the button.
+  useEffect(() => {
+    lift.set(mounted ? withSpring(above, spring(250)) : above);
+  }, [lift, above, mounted]);
 
   const dismiss = useCallback(() => {
     if (reduced) {
@@ -142,14 +181,19 @@ export function AttachMenuButton({
 
   const rect = useDerivedValue(() => {
     const p = progress.get();
+    const x = buttonX.get();
+    const y = buttonY.get();
+    // Open, it sits cleanly above the chat box, aligned with its left edge.
+    const openX = Math.max(12, Math.min(x - 6, screenW - MENU_WIDTH - GUTTER));
+    const openY = Math.max(minTop, Math.min(y - menuHeight - lift.get(), maxTop));
     return {
-      x: mix(p, startX, targetX),
-      y: mix(p, startY, targetY),
+      x: mix(p, x, openX),
+      y: mix(p, y, openY),
       w: mix(p, BUTTON_SIZE, MENU_WIDTH),
       h: mix(p, BUTTON_SIZE, menuHeight),
       r: mix(p, BUTTON_SIZE / 2, radius.card),
     };
-  }, [startX, startY, targetX, targetY, menuHeight, radius.card]);
+  });
 
   const panelStyle = useAnimatedStyle(() => {
     const { x, y, w, h, r } = rect.get();

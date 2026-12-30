@@ -65,12 +65,16 @@ export type Colors = {
   shadow: string;
   /** What floats over the content: the tab bar, the chat box. */
   shadowFloat: string;
+  /** What rises from the bottom over a page of its own colour, which is not dimmed (`AssistantSheet`): it falls up. */
+  shadowSheet: string;
   /** A loading placeholder's fill (`Bone`, `SkeletonText`). */
   bone: string;
 };
 
 export type Theme = {
   colors: Colors;
+  /** Which of Apple's materials an iPhone's glass and blur are (`Glass`), whatever the phone is set to: `light` when left out. */
+  scheme?: 'light' | 'dark';
   /** Placeholders, a disabled send arrow. */
   steel: string;
   /** What went wrong: a destructive row's ink. */
@@ -89,7 +93,8 @@ export type Theme = {
   size: { body: number; label: number; compact: number; caption: number; micro: number; tiny: number };
   leading: { body: number; input: number; small: number; caption: number };
   type: Record<TypeVariant, TextStyle>;
-  radius: { card: number; cardTight: number; input: number; inner: number; pill: number; composer: number };
+  /** `sheet`: the top corners of what rises from the bottom (`AssistantSheet`). */
+  radius: { card: number; cardTight: number; input: number; inner: number; pill: number; composer: number; sheet: number };
   /** The chosen tab: a solid `brand` pill with `brandContrast` content, or the `navActive` tint with `brand` content. */
   tabBar: 'solid' | 'tint';
   /**
