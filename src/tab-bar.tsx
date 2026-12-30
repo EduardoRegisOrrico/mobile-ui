@@ -68,7 +68,9 @@ export function FloatingTabBar({ children, count, beside, hidden = false }: { ch
         slide,
       ]}
     >
-      <View style={{ width: count ? tabBarWidth(count) : '100%', maxWidth: '100%', flexShrink: 1, height: TAB_BAR_HEIGHT }}>{children}</View>
+      {/* `flexShrink` keeps it inside the row. Not `maxWidth: '100%'`: in a row Yoga takes that from the screen's width, counts the
+          rest as overflow, and `center` then moves the bar left by half of it. */}
+      <View style={{ width: count ? tabBarWidth(count) : '100%', flexShrink: 1, height: TAB_BAR_HEIGHT }}>{children}</View>
       {beside}
     </Animated.View>
   );
