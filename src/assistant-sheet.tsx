@@ -3,7 +3,6 @@ import { BackHandler, Keyboard, KeyboardAvoidingView, StyleSheet, View, useWindo
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 import type { AppTabAction } from './app-tabs';
 import { FLOAT_GAP, TAB_BAR_HEIGHT, useKeyboardShown, useTabBarBottom } from './floating';
@@ -26,8 +25,6 @@ const HEAD = 8 + HEADER_BUTTON_SIZE + 8;
 const HALF = 0.56;
 /** The least conversation worth showing at half. */
 const LEAST = 200;
-/** How far what is under the header takes to show whole. */
-const FADE = 16;
 /** How far under the screen its ground goes on, for when it is pulled up past its end. */
 const BELOW = 400;
 const LEVEL = { closed: 0, bar: 0, half: 1, full: 2 } as const satisfies Record<SheetStage, number>;
@@ -48,8 +45,11 @@ type InSheet = {
   shown: boolean;
   /** The keyboard is up for its box. */
   keyboard: boolean;
+  /** How much of the conversation's start its title and buttons cover, and of its end its box (with what is left under it). What scrolls in it leaves both free. */
+  top: number;
+  bottom: number;
 };
-const InSheetContext = createContext<InSheet>({ open: false, shown: false, keyboard: false });
+const InSheetContext = createContext<InSheet>({ open: false, shown: false, keyboard: false, top: 0, bottom: 0 });
 /** For what is drawn inside: no route holds it, so `useIsFocused` tells nothing there. */
 export const useInSheet = () => use(InSheetContext);
 
@@ -83,7 +83,7 @@ export type AssistantSheetProps = {
   glow?: ReactNode;
   /** Where the person writes: a `ComposerBox`. */
   box: ReactNode;
-  /** The conversation. Nothing of it, nor of the box, is drawn before the sheet is opened once. */
+  /** The conversation. It takes the whole sheet, under the title and buttons and under the box: what scrolls leaves `useInSheet`'s `top` and `bottom` free. Nothing of it, nor of the box, is drawn before the sheet is opened once. */
   children: ReactNode;
 };
 
@@ -102,7 +102,6 @@ export function AssistantSheet({ sheet, action, button, enabled, covered = false
   const target: SheetStage = enabled ? stage : 'closed';
   const open = target !== 'closed';
   const shown = target === 'half' || target === 'full';
-  const here = useMemo(() => ({ open, shown, keyboard }), [open, shown, keyboard]);
 
   // Before it is opened once, nothing of it is drawn or asked of a server. After that it keeps what is being written.
   const [used, setUsed] = useState(false);
@@ -114,7 +113,10 @@ export function AssistantSheet({ sheet, action, button, enabled, covered = false
   const bottom = keyboard ? FLOAT_GAP : barBottom;
   const [space, setSpace] = useState(screen);
   const [boxHeight, setBoxHeight] = useState(0);
-  const base = HEAD + boxHeight + bottom;
+  /** Its box, and what is left under it. */
+  const end = boxHeight + bottom;
+  const base = HEAD + end;
+  const here = useMemo(() => ({ open, shown, keyboard, top: HEAD, bottom: end }), [open, shown, keyboard, end]);
   // The conversation's height at each stage.
   const full = Math.max(0, space - insets.top - 8 - base);
   const half = Math.min(full, Math.max(LEAST, screen * HALF - base));
@@ -212,9 +214,13 @@ export function AssistantSheet({ sheet, action, button, enabled, covered = false
   });
 
   const slide = useAnimatedStyle(() => ({ transform: [{ translateY: away.get() * (gone + tallAt(at.get(), half, full)) }] }));
-  const clip = useAnimatedStyle(() => ({ height: Math.max(0, tallAt(at.get(), half, full)) }));
+  // The conversation takes the whole sheet, under the header and the box, and is there as far as the ground is.
+  const clip = useAnimatedStyle(() => ({
+    height: base + Math.max(0, tallAt(at.get(), half, full)),
+    opacity: interpolate(at.get(), [0, 0.3], [0, 1], Extrapolation.CLAMP),
+  }));
   // Never shorter than half: what is in it is uncovered as it opens, not squeezed.
-  const inside = useAnimatedStyle(() => ({ height: Math.max(half, tallAt(at.get(), half, full)) }));
+  const inside = useAnimatedStyle(() => ({ height: Math.max(half, tallAt(at.get(), half, full)) + base }));
   const ground = useAnimatedStyle(() => ({ opacity: interpolate(at.get(), [0, 0.3], [0, 1], Extrapolation.CLAMP) }));
 
   return (
@@ -234,7 +240,7 @@ export function AssistantSheet({ sheet, action, button, enabled, covered = false
                   ]}
                 />
                 <GestureDetector gesture={drag}>
-                  {/* Over the glow, which reaches past the conversation. */}
+                  {/* Over the conversation, which scrolls under it, and the glow. */}
                   <View pointerEvents={shown ? 'auto' : 'box-none'} style={{ zIndex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: SHEET_SIDE, paddingVertical: 8 }}>
                     <View pointerEvents="box-none" style={{ flex: 1, minWidth: 0, alignItems: 'flex-start' }}>
                       <HeaderTitle
@@ -265,9 +271,8 @@ export function AssistantSheet({ sheet, action, button, enabled, covered = false
                     <HeaderButton icon="close" label={labels.close} onPress={() => show('closed')} />
                   </View>
                 </GestureDetector>
-                <Animated.View accessibilityElementsHidden={!shown} importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'} style={[{ overflow: 'hidden' }, clip]}>
+                <Animated.View pointerEvents={shown ? 'auto' : 'none'} accessibilityElementsHidden={!shown} importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'} style={[{ overflow: 'hidden', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, borderCurve: 'continuous', marginTop: -HEAD, marginBottom: -end }, clip]}>
                   <Animated.View style={[{ position: 'absolute', left: 0, right: 0, bottom: 0 }, inside]}>{listing && list ? list.render(() => setListing(false)) : children}</Animated.View>
-                  <TopFade />
                 </Animated.View>
                 {glow && (
                   <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: half + base }}>
@@ -283,21 +288,5 @@ export function AssistantSheet({ sheet, action, button, enabled, covered = false
         )}
       </View>
     </InSheetContext>
-  );
-}
-
-/** What scrolls out under the header fades into the sheet's own colour instead of being cut. */
-function TopFade() {
-  const { canvas } = useTheme().colors;
-  return (
-    <Svg pointerEvents="none" width="100%" height={FADE} style={{ position: 'absolute', top: 0, left: 0 }}>
-      <Defs>
-        <LinearGradient id="assistantSheetFade" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset={0} stopColor={canvas} stopOpacity={1} />
-          <Stop offset={1} stopColor={canvas} stopOpacity={0} />
-        </LinearGradient>
-      </Defs>
-      <Rect width="100%" height={FADE} fill="url(#assistantSheetFade)" />
-    </Svg>
   );
 }

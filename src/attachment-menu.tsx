@@ -13,12 +13,15 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { AttachRoomContext } from './attach-room';
+import { useLook } from './look';
+import { MENU_LIQUID_GLASS, MenuMaterial } from './menu-material';
 import { spring } from './physics';
 import { Txt } from './text';
 import { Icon, useTheme, type IconName } from './theme';
 
-// The attachment menu that grows out of the chat box's `+` button, in the
-// app's floating material: `surface`, a 1px `line` hairline, `shadow`, `radius.card`, like the tab bar.
+// The attachment menu that grows out of the chat box's `+` button. On an iPhone it is glass (`MenuMaterial`). On Android
+// (and an iPhone previewing it, `useLook`) it is the same menu in the app's own floating material: `surface`, a `line`
+// hairline and `shadow`.
 
 export type AttachmentMenuItem = {
   key: string;
@@ -29,9 +32,11 @@ export type AttachmentMenuItem = {
 };
 
 const BUTTON_SIZE = 34;
-const MENU_WIDTH = 228;
-const ITEM_HEIGHT = 52;
-const MENU_PAD_Y = 8;
+const MENU_WIDTH = 256;
+const ITEM_HEIGHT = 56;
+const MENU_PAD_Y = 10;
+/** Its corners have the same centre as the round end of a row inside them, so one item alone makes a capsule. */
+const MENU_RADIUS = MENU_PAD_Y + ITEM_HEIGHT / 2;
 const GUTTER = 16;
 /** From the menu down to the chat box. */
 const GAP = 8;
@@ -55,7 +60,8 @@ export function AttachMenuButton({
   disabled?: boolean;
   label?: string;
 }) {
-  const { colors: c, font, radius, size } = useTheme();
+  const { colors: c, font, size } = useTheme();
+  const glass = useLook() === 'ios' && process.env.EXPO_OS === 'ios';
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
   const { width: screenW, height: screenH } = useWindowDimensions();
@@ -64,6 +70,8 @@ export function AttachMenuButton({
   const pendingAction = useRef<(() => void) | null>(null);
 
   const [mounted, setMounted] = useState(false);
+  /** On its way back into the button. */
+  const [closing, setClosing] = useState(false);
   /** Where the button is on the screen. */
   const buttonX = useSharedValue(GUTTER);
   const buttonY = useSharedValue(screenH - 120);
@@ -100,6 +108,7 @@ export function AttachMenuButton({
     findButton((x, y) => {
       buttonX.set(x);
       buttonY.set(y);
+      setClosing(false);
       setMounted(true);
       progress.set(reduced ? 1 : withSpring(1, SPRING_IN));
     });
@@ -144,6 +153,7 @@ export function AttachMenuButton({
       setMounted(false);
       return;
     }
+    setClosing(true);
     progress.set(
       withSpring(0, SPRING_OUT, (finished) => {
         'worklet';
@@ -191,10 +201,12 @@ export function AttachMenuButton({
       y: mix(p, y, openY),
       w: mix(p, BUTTON_SIZE, MENU_WIDTH),
       h: mix(p, BUTTON_SIZE, menuHeight),
-      r: mix(p, BUTTON_SIZE / 2, radius.card),
+      r: mix(p, BUTTON_SIZE / 2, MENU_RADIUS),
     };
   });
 
+  // Liquid Glass comes and goes by itself, and is not drawn inside a view that fades.
+  const fades = !(glass && MENU_LIQUID_GLASS);
   const panelStyle = useAnimatedStyle(() => {
     const { x, y, w, h, r } = rect.get();
     return {
@@ -203,12 +215,14 @@ export function AttachMenuButton({
       width: w,
       height: h,
       borderRadius: r,
-      opacity: interpolate(progress.get(), [0, 0.25], [0, 1], Extrapolation.CLAMP),
+      opacity: fades ? interpolate(progress.get(), [0, 0.25], [0, 1], Extrapolation.CLAMP) : 1,
     };
   });
 
+  /** Inside the hairline, where there is one. */
+  const line = glass ? 0 : StyleSheet.hairlineWidth;
   const shapeStyle = useAnimatedStyle(() => ({
-    borderRadius: Math.max(0, rect.get().r - 1),
+    borderRadius: Math.max(0, rect.get().r - line),
   }));
 
   const contentStyle = useAnimatedStyle(() => ({
@@ -267,14 +281,16 @@ export function AttachMenuButton({
           <Animated.View
             style={[
               styles.panel,
-              {
+              !glass && {
                 backgroundColor: c.surface,
+                borderWidth: StyleSheet.hairlineWidth,
                 borderColor: c.line,
                 boxShadow: c.shadow,
               },
               panelStyle,
             ]}
           >
+            {glass && <MenuMaterial shown={!closing} duration={(closing ? SPRING_OUT : SPRING_IN).duration / 1000} style={shapeStyle} />}
             <Animated.View style={[styles.clip, shapeStyle]}>
               <Animated.View style={[styles.content, { width: MENU_WIDTH, height: menuHeight }, contentStyle]}>
                 {items.map((item) => (
@@ -288,15 +304,17 @@ export function AttachMenuButton({
                     style={({ pressed }) => [
                       styles.row,
                       {
-                        backgroundColor: pressed ? c.tint : 'transparent',
+                        // A filled row would hide the glass: there it gives under the finger, as the header's buttons do.
+                        backgroundColor: pressed && !glass ? c.tint : 'transparent',
                         opacity: item.disabled ? 0.4 : 1,
+                        transform: [{ scale: pressed && glass ? 0.97 : 1 }],
                       },
                     ]}
                   >
                     <View style={styles.iconWell}>
-                      <Icon name={item.icon} size={22} color={c.ink} />
+                      <Icon name={item.icon} size={24} color={c.ink} />
                     </View>
-                    <Txt style={{ fontFamily: font.regular, fontSize: size.body, color: c.ink }}>
+                    <Txt numberOfLines={1} style={{ flex: 1, fontFamily: font.regular, fontSize: size.body, color: c.ink }}>
                       {item.label}
                     </Txt>
                   </Pressable>
@@ -313,7 +331,6 @@ export function AttachMenuButton({
 const styles = StyleSheet.create({
   panel: {
     position: 'absolute',
-    borderWidth: 1,
     borderCurve: 'continuous',
   },
   clip: {
@@ -332,12 +349,12 @@ const styles = StyleSheet.create({
     height: ITEM_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 18,
+    paddingHorizontal: 20,
     gap: 14,
   },
   iconWell: {
-    width: 28,
-    height: 28,
+    width: 36,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -1,8 +1,8 @@
 import { useState, type ComponentType } from 'react';
 import { View } from 'react-native';
-import { Bone, Card, Glass, Icon, InfoRow, ListGroup, ListRow, Segmented, Skeleton, SkeletonText, Spinner, Switch, Txt, useTheme } from '@eduardoregisorrico/mobile-ui';
+import { AttachmentFile, AttachmentPhoto, Bone, Card, DictationStatus, Glass, Icon, InfoRow, ListGroup, ListRow, MicMeter, Segmented, Skeleton, SkeletonText, Spinner, Switch, Txt, useTheme } from '@eduardoregisorrico/mobile-ui';
 import { AssistantDemo } from './assistant';
-import { Composer, MessageRow, PhotoThumb, useMessages } from './pieces';
+import { Composer, HILLS, MessageRow, PhotoThumb, useInventedVoice, useMessages } from './pieces';
 import { TabsDemo } from './tabs';
 
 export type Demo = {
@@ -66,6 +66,53 @@ function SegmentedDemo() {
       <Segmented values={['Chats', 'Tasks']} index={two} onChange={setTwo} />
       <Segmented values={['Day', 'Week', 'Month']} index={three} onChange={setThree} />
     </View>
+  );
+}
+
+const HELD = ['photo', 'route', 'trip'];
+
+function AttachmentsDemo() {
+  const { colors: c } = useTheme();
+  const [held, setHeld] = useState(HELD);
+  const remove = (id: string) =>
+    setHeld((now) => {
+      const left = now.filter((each) => each !== id);
+      return left.length ? left : HELD;
+    });
+  const drop = (id: string) => ({ onRemove: () => remove(id), removeLabel: `Remove the ${id}` });
+  return (
+    <View style={{ gap: 20 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'flex-end', gap: 8 }}>
+        <AttachmentFile name="Packing list.pdf" kindLabel="PDF" sizeBytes={1_468_006} formatSize={(bytes) => `${(bytes / 1_048_576).toFixed(1)} MB`} onPress={() => {}} />
+        <AttachmentPhoto source={HILLS} name="Hills at dusk" big opens label="Hills at dusk" openLabel="Open the photo of hills at dusk" />
+      </View>
+      <Composer
+        attachments={
+          <>
+            {held.includes('photo') && <AttachmentPhoto source={HILLS} name="Hills at dusk" label="Hills at dusk" {...drop('photo')} />}
+            {held.includes('route') && <AttachmentFile name="Route.gpx" kindLabel="Map" sizeBytes={86_016} {...drop('route')} />}
+            {held.includes('trip') && <AttachmentFile name="Saturday’s trail" kindLabel="Trip" subtitle="8:30, five people" icon="compass" iconColor={c.inkSoft} iconSize={22} {...drop('trip')} />}
+          </>
+        }
+      />
+    </View>
+  );
+}
+
+function DictationDemo() {
+  const level = useInventedVoice(true);
+  const nothing = () => {};
+  return (
+    <Card tight={false} style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 6 }}>
+      <View style={{ flexDirection: 'row' }}>
+        <MicMeter level={level} accessibilityLabel="Listening" />
+      </View>
+      <DictationStatus phase="starting" message="Opening the microphone…" onCancel={nothing} cancelLabel="Cancel" />
+      <DictationStatus phase="silent" message="We can’t hear anything" onCancel={nothing} cancelLabel="Cancel" />
+      <DictationStatus phase="countdown" message="Stops in 10 seconds" onCancel={nothing} cancelLabel="Cancel" />
+      <DictationStatus phase="transcribing" message="Writing it down…" onCancel={nothing} cancelLabel="Cancel" />
+      <DictationStatus phase="failed" message="Could not write it down" onRetry={nothing} retryLabel="Try again" onDiscard={nothing} discardLabel="Discard the recording" />
+    </Card>
   );
 }
 
@@ -201,6 +248,47 @@ export const DEMOS: Demo[] = [
   tools={<AttachMenuButton label="Attach" items={items} />}
 />`,
     Demo: Composer,
+  },
+  {
+    id: 'attachments',
+    title: 'Attachments',
+    names: ['AttachmentPhoto', 'AttachmentFile', 'ATTACHMENT_HEIGHT'],
+    about: 'The same photo and card in the chat box, where each has a × on its corner, and in a sent message, where a tap opens them. A card also holds something of the app’s own, with its own icon and line.',
+    hint: 'Take one out of the box, or open the photo that was sent.',
+    code: `<ComposerBox
+  attachments={
+    <>
+      <AttachmentPhoto source={photo} name="Hills at dusk" onRemove={remove} />
+      <AttachmentFile name="Route.gpx" kindLabel="Map" sizeBytes={86016} onRemove={remove} />
+      <AttachmentFile name="Saturday’s trail" kindLabel="Trip" subtitle="8:30, five people" icon="compass" onRemove={remove} />
+    </>
+  }
+  // …
+/>
+
+// In a sent message
+<AttachmentPhoto source={photo} name="Hills at dusk" big opens />
+<AttachmentFile name="Packing list.pdf" kindLabel="PDF" sizeBytes={1468006} onPress={open} />`,
+    Demo: AttachmentsDemo,
+  },
+  {
+    id: 'dictation',
+    title: 'Dictation',
+    names: ['MicMeter', 'DictationStatus'],
+    about: 'What the chat box shows in place of the text while someone dictates: how loud the voice is, then one line for everything else. Both are equally high, so the box never jumps.',
+    hint: 'Press the mic in the chat box to see both in place.',
+    code: `<ComposerBox
+  mic={{ listening: phase !== null, onStart, onStop }}
+  meter={
+    phase === 'recording' ? (
+      <MicMeter level={level} />
+    ) : (
+      <DictationStatus phase={phase} onCancel={cancel} onRetry={retry} onDiscard={discard} />
+    )
+  }
+  // …
+/>`,
+    Demo: DictationDemo,
   },
   {
     id: 'assistant',
