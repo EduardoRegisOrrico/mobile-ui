@@ -1,8 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import { createContext, use, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import Animated, { Easing, interpolate, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { AttachRoomContext } from './attach-room';
+import Animated, { Easing, interpolate, ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { COMPOSER_FIELD_MAX, COMPOSER_FIELD_PAD_BOTTOM, COMPOSER_FIELD_PAD_TOP, composerFieldHeight, composerFieldMin } from './composer-height';
 import { useKeyboardShown, useScreenCorner } from './floating';
 import { Glass, useMorphRadius } from './glass';
@@ -58,6 +58,64 @@ const AttachmentCorner = createContext<number | null>(null);
  */
 export function useAttachmentCorner(own: number): number {
   return use(AttachmentCorner) ?? own;
+}
+
+/**
+ * How an attachment is drawn: `regular`, one row high, or `preview`, a large square photo and a card as high, with the ×
+ * inside their corner.
+ */
+export type AttachmentVariant = 'regular' | 'preview';
+
+const AttachmentVariantContext = createContext<AttachmentVariant>('regular');
+
+/** The variant the box asks its attachments for (`attachmentVariant`), for an app's own piece; `regular` outside of one. */
+export function useAttachmentVariant(): AttachmentVariant {
+  return use(AttachmentVariantContext);
+}
+
+/** The side of a photo in the `preview` variant, and the height of a card beside it. */
+export const ATTACHMENT_PREVIEW_HEIGHT = 115;
+/** Around and between previews, and from them down to the text. */
+const PREVIEW_INSET = 8;
+const PREVIEW_GAP = 7;
+/** A strip of previews opens and closes with the first and the last of them. */
+const STRIP_SPRING = { duration: 400, dampingRatio: 1 } as const;
+
+/** The previews, which stay until the strip has closed over them. */
+function PreviewStrip({ children, corner, inset, below }: { children: ReactNode; corner: number; inset: number; below: number }) {
+  const open = Boolean(children);
+  const [kept, setKept] = useState<ReactNode>(children);
+  useEffect(() => {
+    if (children) setKept(children);
+  }, [children]);
+  const strip = useSharedValue(open ? 1 : 0);
+  /** Of a strip of photos and cards; an app's own piece may be higher, which the layout then tells. */
+  const usual = inset + ATTACHMENT_PREVIEW_HEIGHT + below;
+  const height = useSharedValue(usual);
+  useEffect(() => {
+    strip.set(
+      withSpring(open ? 1 : 0, STRIP_SPRING, (finished) => {
+        'worklet';
+        if (finished && !open) scheduleOnRN(setKept, null);
+      }),
+    );
+  }, [open, strip]);
+  const box = useAnimatedStyle(() => ({ height: strip.get() * height.get() }));
+  return (
+    <Animated.View pointerEvents={open ? 'auto' : 'none'} style={[{ overflow: 'hidden', borderTopLeftRadius: corner, borderTopRightRadius: corner, borderCurve: 'continuous' }, box]}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        // Out of the flow, so it is whole however far the strip is open.
+        style={{ position: 'absolute', left: 0, right: 0, top: 0, minHeight: usual }}
+        onLayout={(e) => height.set(e.nativeEvent.layout.height)}
+        contentContainerStyle={{ gap: PREVIEW_GAP, paddingHorizontal: inset, paddingTop: inset, paddingBottom: below, alignItems: 'center' }}
+      >
+        {children || kept}
+      </ScrollView>
+    </Animated.View>
+  );
 }
 
 /** The dictation button: round, as big as send; while listening a `brand` disc with a stop square. */
@@ -150,6 +208,7 @@ export function ToolButton({ icon, label, onPress, disabled }: { icon: IconName;
 
 export function ComposerBox({
   attachments,
+  attachmentVariant = 'regular',
   value,
   onChangeText,
   placeholder,
@@ -169,6 +228,8 @@ export function ComposerBox({
 }: {
   /** Chips, thumbnails and cards above the text; nothing when empty. */
   attachments?: ReactNode;
+  /** `preview` draws them large, and the box opens and closes around them. Pass nothing, not an empty fragment, when there are none. */
+  attachmentVariant?: AttachmentVariant;
   value: string;
   onChangeText: (text: string) => void;
   placeholder: string;
@@ -244,7 +305,13 @@ export function ComposerBox({
   const measureText = measured.endsWith('\n') ? `${measured} ` : measured;
   const content = (
     <>
-      {attachments ? (
+      {attachmentVariant === 'preview' ? (
+        <AttachmentVariantContext value="preview">
+          <PreviewStrip corner={corner} inset={follows ? cornerInset : PREVIEW_INSET} below={oneRow ? 0 : PREVIEW_GAP}>
+            {attachments ? <AttachmentCorner value={follows ? corner - inset : null}>{attachments}</AttachmentCorner> : null}
+          </PreviewStrip>
+        </AttachmentVariantContext>
+      ) : attachments ? (
         // Room above and to the right so the × badges aren't clipped by the scroll view.
         <ScrollView
           horizontal
@@ -340,7 +407,7 @@ export function ComposerBox({
           ]}
         >
           <View onLayout={(e) => setToolsWidth(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-            <AttachRoomContext value={pill ? inset + (row - BUTTON) / 2 : null}>{tools}</AttachRoomContext>
+            {tools}
           </View>
           <View pointerEvents="none" style={{ flex: 1 }} />
           {mic && <MicButton mic={mic} disabled={busy} side={button} />}
