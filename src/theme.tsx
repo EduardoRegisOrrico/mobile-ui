@@ -90,11 +90,15 @@ export type Theme = {
   note?: { bg: string; line: string };
   /** Font family names; `display` is an optional face for the largest titles. */
   font: { light: string; regular: string; medium: string; semibold: string; display?: string };
-  size: { body: number; label: number; compact: number; caption: number; micro: number; tiny: number };
+  /** `menu`: the rows of the attach menu, 19 when left out. */
+  size: { body: number; label: number; compact: number; caption: number; micro: number; tiny: number; menu?: number };
   leading: { body: number; input: number; small: number; caption: number };
   type: Record<TypeVariant, TextStyle>;
-  /** `sheet`: the top corners of what rises from the bottom (`AssistantSheet`). */
-  radius: { card: number; cardTight: number; input: number; inner: number; pill: number; composer: number; sheet: number };
+  /**
+   * `sheet`: the top corners of what rises from the bottom (`AssistantSheet`). `menu`: the attach menu, 46 when left out.
+   * `preview`: what a chat box holds in the `preview` size, 18 when left out.
+   */
+  radius: { card: number; cardTight: number; input: number; inner: number; pill: number; composer: number; sheet: number; menu?: number; preview?: number };
   /** The chosen tab: a solid `brand` pill with `brandContrast` content, or the `navActive` tint with `brand` content. */
   tabBar: 'solid' | 'tint';
   /**

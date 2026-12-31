@@ -87,6 +87,7 @@ function AttachmentsDemo() {
         <AttachmentPhoto source={HILLS} name="Hills at dusk" big opens label="Hills at dusk" openLabel="Open the photo of hills at dusk" />
       </View>
       <Composer
+        attachmentVariant="preview"
         attachments={
           <>
             {held.includes('photo') && <AttachmentPhoto source={HILLS} name="Hills at dusk" label="Hills at dusk" {...drop('photo')} />}
@@ -232,7 +233,7 @@ export const DEMOS: Demo[] = [
     id: 'composer',
     title: 'Chat box',
     names: ['ComposerBox', 'AttachMenuButton', 'ToolButton', 'FloatingDock'],
-    about: 'Grows with the text, up to a limit, then scrolls. The attach menu opens out of its button, and the mic takes a tap or a hold.',
+    about: 'Grows with the text, up to a limit, then scrolls. The attach button turns into its menu, and the mic takes a tap or a hold.',
     hint: 'Type a few lines, or press the plus.',
     code: `<ComposerBox
   value={text}
@@ -252,10 +253,11 @@ export const DEMOS: Demo[] = [
   {
     id: 'attachments',
     title: 'Attachments',
-    names: ['AttachmentPhoto', 'AttachmentFile', 'ATTACHMENT_HEIGHT'],
-    about: 'The same photo and card in the chat box, where each has a × on its corner, and in a sent message, where a tap opens them. A card also holds something of the app’s own, with its own icon and line.',
+    names: ['AttachmentPhoto', 'AttachmentFile', 'ATTACHMENT_HEIGHT', 'ATTACHMENT_PREVIEW_HEIGHT'],
+    about: 'The same photo and card in the chat box, where each has a × on its corner, and in a sent message, where a tap opens them. The box can show them large, as here, or one row high. A card also holds something of the app’s own, with its own icon and line.',
     hint: 'Take one out of the box, or open the photo that was sent.',
     code: `<ComposerBox
+  attachmentVariant="preview" // left out: one row high
   attachments={
     <>
       <AttachmentPhoto source={photo} name="Hills at dusk" onRemove={remove} />

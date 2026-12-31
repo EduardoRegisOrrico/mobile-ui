@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { AttachMenuButton, ComposerBox, DictationStatus, MicMeter, PhotoButton, SwipeRow, Txt, useTheme } from '@eduardoregisorrico/mobile-ui';
 
@@ -85,7 +85,7 @@ export function useInventedVoice(on: boolean) {
   return level;
 }
 
-export function Composer({ placeholder = 'Message', edge, attachments, onSend }: { placeholder?: string; edge?: number; attachments?: ReactNode; onSend?: (text: string) => void }) {
+export function Composer({ placeholder = 'Message', edge, attachments, attachmentVariant, onSend }: { placeholder?: string; edge?: number; attachments?: ReactNode; attachmentVariant?: ComponentProps<typeof ComposerBox>['attachmentVariant']; onSend?: (text: string) => void }) {
   const [text, setText] = useState('');
   const [dictation, setDictation] = useState<'recording' | 'transcribing' | null>(null);
   const level = useInventedVoice(dictation === 'recording');
@@ -122,6 +122,7 @@ export function Composer({ placeholder = 'Message', edge, attachments, onSend }:
       label={placeholder}
       edge={edge}
       attachments={attachments}
+      attachmentVariant={attachmentVariant}
       canSend={!busy && !dictation && text.trim().length > 0}
       busy={busy}
       sendLabel="Send"
