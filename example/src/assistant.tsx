@@ -1,7 +1,7 @@
 import { usePathname, useSegments } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ScrollView } from 'react-native';
-import { AssistantSheet, createSheet, Icon, ListGroup, ListRow, SHEET_SIDE, Txt, useColors, type AppTabAction, type Sheet } from '@eduardoregisorrico/mobile-ui';
+import { AssistantSheet, createSheet, Icon, ListGroup, ListRow, SHEET_SIDE, Txt, useColors, useInSheet, type AppTabAction, type Sheet } from '@eduardoregisorrico/mobile-ui';
 import { Bubble, Composer } from './demos/pieces';
 
 // An invented trail guide, over the app's screens and in the site's demo.
@@ -35,6 +35,27 @@ const TALKS: { title: string; lines: Line[] }[] = [
   },
 ];
 
+/** Scrolls under the sheet's title and its box, and starts and ends clear of them. */
+function Under({ children }: { children: ReactNode }) {
+  const { top, bottom } = useInSheet();
+  return (
+    <ScrollView keyboardDismissMode="interactive" contentContainerStyle={{ paddingTop: top + 8, paddingBottom: bottom + 12, paddingHorizontal: 16, gap: 10 }}>
+      {children}
+    </ScrollView>
+  );
+}
+
+function Talk({ lines }: { lines: Line[] }) {
+  return (
+    <Under>
+      {lines.length === 0 && <Txt variant="body" tone="soft">Ask about the trail, the weather or what to bring.</Txt>}
+      {lines.map((line, i) => (
+        <Bubble key={i} mine={line.mine}>{line.text}</Bubble>
+      ))}
+    </Under>
+  );
+}
+
 /** `button`, `enabled`, `covered` and `page` are what the app knows of the page in sight. */
 export function Guide({ sheet, ...place }: { sheet: Sheet } & Pick<Parameters<typeof AssistantSheet>[0], 'button' | 'enabled' | 'covered' | 'page'>) {
   const colors = useColors();
@@ -59,7 +80,7 @@ export function Guide({ sheet, ...place }: { sheet: Sheet } & Pick<Parameters<ty
         title: 'Conversations',
         back: 'Back to the conversation',
         render: (close) => (
-          <ScrollView contentContainerStyle={{ paddingTop: 16, paddingHorizontal: 16 }}>
+          <Under>
             <ListGroup>
               {TALKS.map((talk, i) => (
                 <ListRow
@@ -74,7 +95,7 @@ export function Guide({ sheet, ...place }: { sheet: Sheet } & Pick<Parameters<ty
                 />
               ))}
             </ListGroup>
-          </ScrollView>
+          </Under>
         ),
       }}
       fresh={
@@ -91,12 +112,7 @@ export function Guide({ sheet, ...place }: { sheet: Sheet } & Pick<Parameters<ty
       }
       box={<Composer placeholder="Ask the guide" edge={SHEET_SIDE} onSend={ask} />}
     >
-      <ScrollView keyboardDismissMode="interactive" contentContainerStyle={{ paddingTop: 16, paddingBottom: 12, paddingHorizontal: 16, gap: 10 }}>
-        {lines.length === 0 && <Txt variant="body" tone="soft">Ask about the trail, the weather or what to bring.</Txt>}
-        {lines.map((line, i) => (
-          <Bubble key={i} mine={line.mine}>{line.text}</Bubble>
-        ))}
-      </ScrollView>
+      <Talk lines={lines} />
     </AssistantSheet>
   );
 }

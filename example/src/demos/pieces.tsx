@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { AttachMenuButton, ComposerBox, PhotoButton, SwipeRow, Txt, useTheme } from '@eduardoregisorrico/mobile-ui';
+import { AttachMenuButton, ComposerBox, DictationStatus, MicMeter, PhotoButton, SwipeRow, Txt, useTheme } from '@eduardoregisorrico/mobile-ui';
 
 // Pieces the demos and the app's own screens share.
 
@@ -70,14 +70,41 @@ export function PhotoThumb({ width = 220 }: { width?: number }) {
   );
 }
 
-export function Composer({ placeholder = 'Message', edge, onSend }: { placeholder?: string; edge?: number; onSend?: (text: string) => void }) {
-  const { colors: c } = useTheme();
+/** A voice nobody spoke: a reading every 90 ms. */
+export function useInventedVoice(on: boolean) {
+  const [level, setLevel] = useState({ value: 0 });
+  useEffect(() => {
+    if (!on) return;
+    let i = 0;
+    const timer = setInterval(() => {
+      i += 1;
+      setLevel({ value: Math.max(0, Math.sin(i / 6)) * (0.45 + 0.55 * Math.abs(Math.sin(i * 1.7))) });
+    }, 90);
+    return () => clearInterval(timer);
+  }, [on]);
+  return level;
+}
+
+export function Composer({ placeholder = 'Message', edge, attachments, onSend }: { placeholder?: string; edge?: number; attachments?: ReactNode; onSend?: (text: string) => void }) {
   const [text, setText] = useState('');
-  const [listening, setListening] = useState(false);
+  const [dictation, setDictation] = useState<'recording' | 'transcribing' | null>(null);
+  const level = useInventedVoice(dictation === 'recording');
   const [busy, setBusy] = useState(false);
   const wait = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(wait.current), []);
   const nothing = () => {};
+  const cancel = () => {
+    clearTimeout(wait.current);
+    setDictation(null);
+  };
+  const stop = () => {
+    if (dictation === 'transcribing') return cancel();
+    setDictation('transcribing');
+    wait.current = setTimeout(() => {
+      setDictation(null);
+      setText((now) => `${now} See you at the trailhead`.trim());
+    }, 1500);
+  };
   const send = () => {
     const sent = text.trim();
     setText('');
@@ -94,13 +121,20 @@ export function Composer({ placeholder = 'Message', edge, onSend }: { placeholde
       placeholder={placeholder}
       label={placeholder}
       edge={edge}
-      canSend={!busy && !listening && text.trim().length > 0}
+      attachments={attachments}
+      canSend={!busy && !dictation && text.trim().length > 0}
       busy={busy}
       sendLabel="Send"
       busyLabel="Sending"
       onSend={send}
-      mic={{ listening, onStart: () => setListening(true), onStop: () => setListening(false) }}
-      meter={<Txt variant="body" style={{ color: c.brand }}>Listening…</Txt>}
+      mic={{ listening: dictation !== null, onStart: () => setDictation('recording'), onStop: stop }}
+      meter={
+        dictation === 'recording' ? (
+          <MicMeter level={level} accessibilityLabel="Listening" />
+        ) : (
+          <DictationStatus phase="transcribing" message="Writing it down…" onCancel={cancel} cancelLabel="Cancel" />
+        )
+      }
       tools={
         <AttachMenuButton
           label="Attach"
