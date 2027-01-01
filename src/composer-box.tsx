@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { createContext, use, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import Animated, { Easing, interpolate, ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, interpolate, ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { COMPOSER_FIELD_MAX, COMPOSER_FIELD_PAD_BOTTOM, COMPOSER_FIELD_PAD_TOP, composerFieldHeight, composerFieldMin } from './composer-height';
 import { useKeyboardShown, useScreenCorner } from './floating';
@@ -22,7 +22,7 @@ export type MicControl = { listening: boolean; onStart: () => void; onStop: () =
 // row until the keyboard comes: the attach button, the text, the mic and send. What does not fit on one line keeps it open.
 // With `mic`, a microphone sits left of send: tap to dictate and tap again to stop, or hold to
 // talk and let go; while it listens the text gives way to the app's live `meter`, and the words
-// land in the box when it stops.
+// land in the box when it stops. Listening never changes the box's shape: the meter is where the text was, as high and as wide.
 
 // how long a press on the mic takes to become hold-to-talk: iOS's own long-press delay
 const HOLD_TO_TALK_MS = 500;
@@ -31,6 +31,9 @@ const SLOW_TAP_MS = 600;
 // the mic fills and turns into a stop square: quick ease-out in, a touch faster out
 const MIC_IN = { duration: 220, easing: Easing.bezier(0.22, 1, 0.36, 1), reduceMotion: ReduceMotion.System };
 const MIC_OUT = { ...MIC_IN, duration: 160 };
+// the meter and the text take each other's place: the one that comes fades in with the mic, the one that leaves is gone at
+// once, or the two would be read through each other
+const METER_IN = FadeIn.duration(MIC_IN.duration).easing(MIC_IN.easing);
 
 /**
  * How far what stands in the box's corners keeps from its edges, as a share of the corner's radius. The curves inside then
@@ -284,7 +287,7 @@ export function ComposerBox({
   // Whether the text needs more than the one row has between its buttons, which a hidden copy of that width tells.
   const [long, setLong] = useState(false);
   const [toolsWidth, setToolsWidth] = useState(BUTTON);
-  const oneRow = follows && !keyboard && !long && !listening && !footer;
+  const oneRow = follows && !keyboard && !long && !footer;
   /** The row and nothing over it: a capsule. */
   const pill = oneRow && !attachments;
   const inset = pill ? ROW_INSET : cornerInset;
@@ -369,34 +372,35 @@ export function ComposerBox({
           >
             {measureText}
           </Text>
-          <TextInput
-            value={shown}
-            onChangeText={onChangeText}
-            placeholder={placeholder}
-            placeholderTextColor={steel}
-            multiline
-            maxLength={maxLength}
-            accessibilityLabel={label}
-            textAlignVertical="top"
-            textBreakStrategy="simple"
-            scrollEnabled={fieldFull}
-            style={{
-              height: oneRow ? row : fieldHeight,
-              paddingHorizontal: oneRow ? 0 : textInset,
-              paddingTop: oneRow ? (row - line) / 2 : COMPOSER_FIELD_PAD_TOP,
-              paddingBottom: oneRow ? (row - line) / 2 : COMPOSER_FIELD_PAD_BOTTOM,
-              fontFamily: font.regular,
-              fontSize: size.body,
-              lineHeight: leading.input,
-              color: c.ink,
-              opacity: listening ? 0 : 1,
-            }}
-          />
+          <Animated.View style={{ opacity: listening ? 0 : 1, transitionProperty: 'opacity', transitionDuration: listening ? 0 : MIC_IN.duration, transitionTimingFunction: 'ease-out' }}>
+            <TextInput
+              value={shown}
+              onChangeText={onChangeText}
+              placeholder={placeholder}
+              placeholderTextColor={steel}
+              multiline
+              maxLength={maxLength}
+              accessibilityLabel={label}
+              textAlignVertical="top"
+              textBreakStrategy="simple"
+              scrollEnabled={fieldFull}
+              style={{
+                height: oneRow ? row : fieldHeight,
+                paddingHorizontal: oneRow ? 0 : textInset,
+                paddingTop: oneRow ? (row - line) / 2 : COMPOSER_FIELD_PAD_TOP,
+                paddingBottom: oneRow ? (row - line) / 2 : COMPOSER_FIELD_PAD_BOTTOM,
+                fontFamily: font.regular,
+                fontSize: size.body,
+                lineHeight: leading.input,
+                color: c.ink,
+              }}
+            />
+          </Animated.View>
           {listening && (
             // catches taps, so the field underneath keeps its focus (and the keyboard) but isn't edited
-            <View style={[StyleSheet.absoluteFill, { justifyContent: 'center', paddingHorizontal: textInset, paddingTop: 8 }]}>
+            <Animated.View entering={METER_IN} style={[StyleSheet.absoluteFill, { justifyContent: 'center', paddingHorizontal: oneRow ? 0 : textInset, paddingTop: oneRow ? 0 : 8 }]}>
               {meter}
-            </View>
+            </Animated.View>
           )}
         </View>
         <View
