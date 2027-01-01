@@ -71,14 +71,21 @@ export type Colors = {
   bone: string;
 };
 
+/** One size of `Button`. What is left out keeps the value named beside it. */
+export type ButtonShape = { height?: number; paddingHorizontal?: number; /** Between the icon and the label. */ gap?: number; fontSize?: number };
+
 export type Theme = {
   colors: Colors;
   /** Which of Apple's materials an iPhone's glass and blur are (`Glass`), whatever the phone is set to: `light` when left out. */
   scheme?: 'light' | 'dark';
   /** Placeholders, a disabled send arrow. */
   steel: string;
-  /** What went wrong: a destructive row's ink. */
+  /** What went wrong: a destructive row's ink, a `danger` button's, an error's text and the border of its field. */
   danger: string;
+  /** The fill under an error (`ErrorNotice`): `danger` at 12% when left out. */
+  dangerBg?: string;
+  /** The border of a `danger` button: `danger` when left out. */
+  dangerLine?: string;
   /** Text and icons over a photo on black. */
   onDark: string;
   /**
@@ -96,9 +103,10 @@ export type Theme = {
   type: Record<TypeVariant, TextStyle>;
   /**
    * `sheet`: the top corners of what rises from the bottom (`AssistantSheet`). `menu`: the attach menu, 46 when left out.
-   * `preview`: what a chat box holds in the `preview` size, 18 when left out.
+   * `preview`: what a chat box holds in the `preview` size, 18 when left out. `input`: fields and notices. `button`:
+   * `input` when left out.
    */
-  radius: { card: number; cardTight: number; input: number; inner: number; pill: number; composer: number; sheet: number; menu?: number; preview?: number };
+  radius: { card: number; cardTight: number; input: number; inner: number; pill: number; composer: number; sheet: number; menu?: number; preview?: number; button?: number };
   /** The chosen tab: a solid `brand` pill with `brandContrast` content, or the `navActive` tint with `brand` content. */
   tabBar: 'solid' | 'tint';
   /**
@@ -108,6 +116,19 @@ export type Theme = {
   segmented?: 'solid' | 'tint';
   /** The chat box on an iPhone: Liquid Glass, as the bar and the header's buttons, or the `surface` box Android has (when left out). */
   composer?: 'glass' | 'solid';
+  /** `Button`, for a look whose buttons are not the ones it draws when this is left out. */
+  button?: {
+    /** 50 high, 18 at the sides, a gap of 8, `size.body`. */
+    md?: ButtonShape;
+    /** 36 high, 12 at the sides, a gap of 6, `size.compact`. */
+    sm?: ButtonShape;
+    /** The small one on an iPhone's glass: 44 high, 18 at the sides, a gap of 8, `size.label`. */
+    smGlass?: ButtonShape;
+    /** An `outline` or `danger` button while pressed: `colors.tint` when left out. */
+    pressed?: string;
+    /** A `pebble` button at rest: `colors.fog` when left out. */
+    pebble?: string;
+  };
   Icon: ComponentType<IconProps>;
 };
 

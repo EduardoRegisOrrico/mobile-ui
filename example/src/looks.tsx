@@ -2,6 +2,7 @@ import { createContext, use, useEffect, useMemo, useState, useSyncExternalStore,
 import { Appearance, Platform } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 // One file per icon: the package's index would put all of them in the app.
+import AlertCircle from 'lucide-react-native/icons/circle-alert';
 import ArrowUp from 'lucide-react-native/icons/arrow-up';
 import Archive from 'lucide-react-native/icons/archive';
 import Bell from 'lucide-react-native/icons/bell';
@@ -10,6 +11,8 @@ import Check from 'lucide-react-native/icons/check';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Clock from 'lucide-react-native/icons/clock';
 import Compass from 'lucide-react-native/icons/compass';
+import Eye from 'lucide-react-native/icons/eye';
+import EyeOff from 'lucide-react-native/icons/eye-off';
 import File from 'lucide-react-native/icons/file';
 import History from 'lucide-react-native/icons/history';
 import Image from 'lucide-react-native/icons/image';
@@ -24,13 +27,13 @@ import Trash2 from 'lucide-react-native/icons/trash-2';
 import X from 'lucide-react-native/icons/x';
 import { UIThemeProvider, type IconProps, type Theme } from '@eduardoregisorrico/mobile-ui';
 
-// Three invented looks for the same components. An app would have one.
+// Five invented looks for the same components. An app would have one.
 
 const ICONS = {
   // The seven the package draws itself.
   check: Check, chevronRight: ChevronRight, close: X, plus: Plus, send: ArrowUp, mic: Mic, stop: Square,
   // This app's own.
-  archive: Archive, bell: Bell, camera: Camera, clock: Clock, compass: Compass, compose: SquarePen, file: File, grid: LayoutGrid, history: History, image: Image, inbox: Inbox, settings: Settings, trash: Trash2,
+  alert: AlertCircle, archive: Archive, bell: Bell, camera: Camera, clock: Clock, compass: Compass, compose: SquarePen, eye: Eye, eyeSlash: EyeOff, file: File, grid: LayoutGrid, history: History, image: Image, inbox: Inbox, settings: Settings, trash: Trash2,
 } satisfies Record<string, LucideIcon>;
 
 type Name = keyof typeof ICONS;
@@ -48,11 +51,10 @@ type Face = { light: string; regular: string; medium: string; semibold: string }
 const INTER: Face = { light: 'Inter_300Light', regular: 'Inter_400Regular', medium: 'Inter_500Medium', semibold: 'Inter_600SemiBold' };
 const NUNITO: Face = { light: 'Nunito_400Regular', regular: 'Nunito_500Medium', medium: 'Nunito_700Bold', semibold: 'Nunito_800ExtraBold' };
 
-type Choices = Pick<Theme, 'colors' | 'steel' | 'danger' | 'radius' | 'tabBar' | 'scheme'> & { font: Face };
+type Choices = Pick<Theme, 'colors' | 'steel' | 'danger' | 'dangerBg' | 'dangerLine' | 'radius' | 'tabBar' | 'segmented' | 'scheme' | 'button'> & { font: Face };
 
 function look({ font, ...rest }: Choices): Theme {
   return {
-    ...rest,
     font,
     Icon: LineIcon,
     onDark: '#ffffff',
@@ -68,8 +70,22 @@ function look({ font, ...rest }: Choices): Theme {
       caption: { fontFamily: font.regular, fontSize: 13, lineHeight: 18 },
       micro: { fontFamily: font.regular, fontSize: 12, lineHeight: 16 },
     },
+    ...rest,
   };
 }
+
+/** A tighter type scale than the other looks', for the two whose fields and buttons are set in it. */
+const compact = (base: Theme): Theme => ({
+  ...base,
+  size: { body: 16, label: 14, compact: 13, caption: 12, micro: 11, tiny: 10 },
+  leading: { body: 23, input: 21, small: 20, caption: 17 },
+  type: {
+    ...base.type,
+    label: { ...base.type.label, fontSize: 14 },
+    caption: { ...base.type.caption, fontSize: 12, lineHeight: 17 },
+    micro: { ...base.type.micro, fontSize: 11 },
+  },
+});
 
 export const LOOKS = {
   plum: look({
@@ -115,6 +131,42 @@ export const LOOKS = {
     danger: '#ff8a7a',
     radius: { card: 16, cardTight: 12, input: 10, inner: 6, pill: 999, composer: 16, sheet: 20 },
   }),
+  // Square buttons, as its fields are, and a red that is set in ink.
+  cobalt: compact(look({
+    font: INTER,
+    tabBar: 'solid',
+    segmented: 'solid',
+    colors: {
+      canvas: '#f7f7f8', surface: '#ffffff', tint: '#f4f4f6', line: '#ececee', fog: '#ececee',
+      ink: '#111217', inkSoft: '#63676e', inkMuted: '#63676e',
+      brand: '#2145d4', brandContrast: '#ffffff', navActive: '#eff2fc', bone: '#ececee',
+      shadow: '0 1px 2px rgba(0, 0, 0, 0.04)', shadowFloat: '0 8px 24px rgba(17, 18, 23, 0.12)',
+      shadowSheet: '0 -1px 0 rgba(17, 18, 23, 0.05), 0 -8px 32px rgba(17, 18, 23, 0.14)',
+    },
+    steel: '#9ca3af',
+    danger: '#903237',
+    dangerBg: '#fce9ea',
+    dangerLine: '#f9d3d4',
+    radius: { card: 16, cardTight: 16, input: 10, inner: 8, pill: 9999, composer: 16, sheet: 24 },
+  })),
+  // Black on white, with pills for buttons.
+  chalk: compact(look({
+    font: INTER,
+    tabBar: 'tint',
+    colors: {
+      canvas: '#f8f8f8', surface: '#ffffff', tint: '#f2f2f2', line: '#e7e7e7', fog: '#ebebeb',
+      ink: '#000000', inkSoft: '#5c5c5c', inkMuted: '#5c5c5c',
+      brand: '#000000', brandContrast: '#ffffff', navActive: '#f2f2f2', bone: '#f2f2f2',
+      shadow: '0 0 8px rgba(0, 0, 0, 0.08)', shadowFloat: '0 8px 24px rgba(0, 0, 0, 0.12)',
+      shadowSheet: '0 -1px 0 rgba(0, 0, 0, 0.05), 0 -8px 32px rgba(0, 0, 0, 0.14)',
+    },
+    steel: '#aeaeae',
+    danger: '#7b2719',
+    dangerBg: '#ffebe7',
+    dangerLine: '#ffc9bd',
+    radius: { card: 30, cardTight: 24, input: 16, inner: 12, pill: 9999, composer: 16, sheet: 24, button: 9999 },
+    button: { md: { paddingHorizontal: 22 }, sm: { height: 34, paddingHorizontal: 14, gap: 8 }, pressed: '#ffffff', pebble: '#d9d9d9' },
+  })),
 } satisfies Record<string, Theme>;
 
 export type LookName = keyof typeof LOOKS;

@@ -1,6 +1,6 @@
-import { useState, type ComponentType } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 import { View } from 'react-native';
-import { AttachmentFile, AttachmentPhoto, Bone, Card, DictationStatus, Glass, Icon, InfoRow, ListGroup, ListRow, MicMeter, Segmented, Skeleton, SkeletonText, Spinner, Switch, Txt, useTheme } from '@eduardoregisorrico/mobile-ui';
+import { AttachmentFile, AttachmentPhoto, Bone, Button, Card, DictationStatus, ErrorNotice, Glass, Icon, InfoRow, ListGroup, ListRow, MicMeter, Segmented, Skeleton, SkeletonText, Spinner, Switch, TextField, Txt, useTheme } from '@eduardoregisorrico/mobile-ui';
 import { AssistantDemo } from './assistant';
 import { Composer, HILLS, MessageRow, PhotoThumb, useInventedVoice, useMessages } from './pieces';
 import { TabsDemo } from './tabs';
@@ -65,6 +65,85 @@ function SegmentedDemo() {
     <View style={{ gap: 20 }}>
       <Segmented values={['Chats', 'Tasks']} index={two} onChange={setTwo} />
       <Segmented values={['Day', 'Week', 'Month']} index={three} onChange={setThree} />
+    </View>
+  );
+}
+
+function FieldDemo() {
+  const [name, setName] = useState('Saturday’s trail');
+  const [email, setEmail] = useState('ana@trail');
+  const [password, setPassword] = useState('two-rivers');
+  const [notes, setNotes] = useState('');
+  const wrong = !/@.+\../.test(email);
+  return (
+    <View style={{ gap: 16 }}>
+      <TextField label="Meeting point" placeholder="Where does it start?" />
+      <TextField label="Trip" value={name} onChangeText={setName} hint="Everyone who is invited sees this name." />
+      <TextField
+        label="Email"
+        value={email}
+        onChangeText={setEmail}
+        error={wrong ? 'Add the domain, like ana@trail.com' : undefined}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoCorrect={false}
+      />
+      <TextField label="Password" value={password} onChangeText={setPassword} secure autoCapitalize="none" />
+      <TextField label="Notes" value={notes} onChangeText={setNotes} placeholder="What should people bring?" multiline />
+    </View>
+  );
+}
+
+function ButtonDemo() {
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    if (!saving) return;
+    const timer = setTimeout(() => setSaving(false), 1500);
+    return () => clearTimeout(timer);
+  }, [saving]);
+  const row = { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 } as const;
+  const half = { flex: 1 } as const;
+  return (
+    <View style={{ gap: 20 }}>
+      <View style={{ gap: 10 }}>
+        <Button label="Save the trip" busy={saving} onPress={() => setSaving(true)} />
+        <View style={row}>
+          <Button label="Duplicate" kind="outline" style={half} />
+          <Button label="Delete" kind="danger" icon="trash" style={half} />
+        </View>
+        <Button label="Not now" kind="pebble" />
+      </View>
+      <View style={row}>
+        <Button label="Invite" size="sm" icon="plus" />
+        <Button label="Edit" size="sm" kind="outline" />
+        <Button label="Leave" size="sm" kind="danger" />
+        <Button label="Skip" size="sm" kind="pebble" />
+      </View>
+      <View style={row}>
+        <Button label="Saving" busy style={half} />
+        <Button label="Disabled" disabled style={half} />
+      </View>
+      <View style={{ gap: 10 }}>
+        <Txt variant="caption" tone="muted">On glass</Txt>
+        <View style={row}>
+          <Button glass label="Back" kind="outline" style={half} />
+          <Button glass label="Continue" style={half} />
+        </View>
+        <View style={row}>
+          <Button glass label="Sign out" size="sm" kind="outline" />
+          <Button glass label="Saving" size="sm" busy />
+          <Button glass label="Next" size="sm" disabled />
+        </View>
+      </View>
+    </View>
+  );
+}
+
+function NoticeDemo() {
+  return (
+    <View style={{ gap: 12 }}>
+      <ErrorNotice text="The trip could not be saved." />
+      <ErrorNotice text="The phone is offline, so the trip was not saved. Try again once it is back." />
     </View>
   );
 }
@@ -228,6 +307,40 @@ export const DEMOS: Demo[] = [
     about: 'Switches between two or three views of one screen. SegmentedList keeps the control mounted while the rows under it change.',
     code: `<Segmented values={['Day', 'Week', 'Month']} index={view} onChange={setView} />`,
     Demo: SegmentedDemo,
+  },
+  {
+    id: 'field',
+    title: 'Text field',
+    names: ['TextField'],
+    about: 'A label, the field and one line under it, for a hint or for what is wrong. A secure field has an eye that shows the text, and a multiline one grows with it.',
+    hint: 'Finish the email address, or press the eye.',
+    code: `<TextField label="Trip" value={name} onChangeText={setName} hint="Everyone who is invited sees this name." />
+<TextField label="Email" value={email} onChangeText={setEmail} error={wrong ? 'Add the domain, like ana@trail.com' : undefined} />
+<TextField label="Password" secure showLabel="Show the password" hideLabel="Hide the password" />
+<TextField label="Notes" multiline />`,
+    Demo: FieldDemo,
+  },
+  {
+    id: 'button',
+    title: 'Button',
+    names: ['Button'],
+    about: 'Four kinds in two sizes, with an icon or a spinner before the label. With glass it is Liquid Glass on an iPhone and the same solid button on Android.',
+    hint: 'Hold the grey one, or save the trip.',
+    code: `<Button label="Save the trip" busy={saving} onPress={save} />
+<Button label="Duplicate" kind="outline" />
+<Button label="Delete" kind="danger" icon="trash" />
+<Button label="Not now" kind="pebble" />
+<Button label="Invite" size="sm" icon="plus" />
+<Button label="Continue" glass disabled={!ready} />`,
+    Demo: ButtonDemo,
+  },
+  {
+    id: 'notice',
+    title: 'Error notice',
+    names: ['ErrorNotice'],
+    about: 'What went wrong, inside the form or the sheet where it happened. The icon stays on the first line when the text wraps.',
+    code: `<ErrorNotice text="The trip could not be saved." />`,
+    Demo: NoticeDemo,
   },
   {
     id: 'composer',
