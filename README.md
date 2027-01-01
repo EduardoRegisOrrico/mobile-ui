@@ -41,6 +41,21 @@ there.
     <td><a href="https://mobileui.eduardoregis.tech/#segmented"><img src="example/public/shots/segmented-android-light.webp" width="320" alt="Segmented control on Android"></a></td>
   </tr>
   <tr>
+    <th align="left"><a href="https://mobileui.eduardoregis.tech/#field">Text field</a></th>
+    <td><a href="https://mobileui.eduardoregis.tech/#field"><img src="example/public/shots/field-ios-light.webp" width="320" alt="Text field on iPhone"></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#field"><img src="example/public/shots/field-android-light.webp" width="320" alt="Text field on Android"></a></td>
+  </tr>
+  <tr>
+    <th align="left"><a href="https://mobileui.eduardoregis.tech/#button">Button</a></th>
+    <td><a href="https://mobileui.eduardoregis.tech/#button"><img src="example/public/shots/button-ios-light.webp" width="320" alt="Button on iPhone"></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#button"><img src="example/public/shots/button-android-light.webp" width="320" alt="Button on Android"></a></td>
+  </tr>
+  <tr>
+    <th align="left"><a href="https://mobileui.eduardoregis.tech/#notice">Error notice</a></th>
+    <td><a href="https://mobileui.eduardoregis.tech/#notice"><img src="example/public/shots/notice-ios-light.webp" width="320" alt="Error notice on iPhone"></a></td>
+    <td><a href="https://mobileui.eduardoregis.tech/#notice"><img src="example/public/shots/notice-android-light.webp" width="320" alt="Error notice on Android"></a></td>
+  </tr>
+  <tr>
     <th align="left"><a href="https://mobileui.eduardoregis.tech/#composer">Chat box</a></th>
     <td><a href="https://mobileui.eduardoregis.tech/#composer"><img src="example/public/shots/composer-ios-light.webp" width="320" alt="Chat box on iPhone"></a></td>
     <td><a href="https://mobileui.eduardoregis.tech/#composer"><img src="example/public/shots/composer-android-light.webp" width="320" alt="Chat box on Android"></a></td>
@@ -122,7 +137,8 @@ Then draw with the components:
 ```
 
 `bell` and `clock` are the app's own icons. The package only needs seven: `check`, `chevronRight`, `close`, `plus`,
-`send`, `mic` and `stop`. Add the rest, and extra text variants, by augmenting `IconNames` and `TypeVariants`:
+`send`, `mic` and `stop`. Three components also draw one of the app's by name, unless they get another: `TextField`
+`eye` and `eyeSlash` (with `secure`), `ErrorNotice` `alert` and `AttachmentFile` `file`. Add the rest, and extra text variants, by augmenting `IconNames` and `TypeVariants`:
 
 ```ts
 declare module '@eduardoregisorrico/mobile-ui' {
@@ -137,6 +153,7 @@ declare module '@eduardoregisorrico/mobile-ui' {
 | Tabs | `AppTabs` picks Apple's bar on iPhone and `TabBar`, whose pill stretches like jelly, on Android. Its `action` is a round button beside the tabs that opens something over the screen, `hidden` slides the bar away meanwhile, and `FloatingAction` is the same button on a screen with no bar |
 | Lists | `ListGroup`, `ListRow`, `InfoRow`, `SwipeRow`, `SegmentedList` |
 | Controls | `Switch`, `Segmented` |
+| Forms | `TextField` has its label above and a `hint` or an `error` under it, an eye with `secure`, and grows with `multiline`. `Button` is `primary`, `outline`, `danger` or `pebble`, in `sm` and `md`, with an `icon` or its spinner (`busy`); `glass` makes it Liquid Glass on an iPhone and changes nothing on Android. `ErrorNotice` says what failed. The theme's optional `radius.button`, `button`, `dangerBg` and `dangerLine` are for a look that differs from what they draw without them |
 | Chat | `ComposerBox`, `ToolButton`, `AttachMenuButton`, `FloatingDock`. On an iPhone the box is Liquid Glass with the theme's `composer: 'glass'`, and with `edge` its corners follow the screen's, or the send button's while it sits on the keyboard; without the keyboard it is one row, with the text between the buttons. The attach button turns into its menu, over that corner of the box: glass on an iPhone and a plain surface on Android |
 | Attachments | `AttachmentPhoto` and `AttachmentFile`, in the box's `attachments` with a × (`onRemove`) and in a sent message without one. With the box's `attachmentVariant="preview"` they are large, 115 high with the × inside the corner; `variant` says so for one alone. Otherwise their corners follow the box's; an app's own piece takes them from `useAttachmentCorner`. `AttachmentFile` draws the app's `file` icon unless it gets another |
 | Dictation | `MicMeter` and `DictationStatus`, in the box's `meter`. The meter takes the last reading (`level`) or all of them (`levels`); the line says it is starting, hears nothing, is about to stop, is transcribing or failed |
@@ -155,8 +172,8 @@ React Native.
 ## Good to know
 
 - **The few built-in labels are in Brazilian Portuguese**, mostly for screen readers ("Carregando", "Fechar a foto").
-  Those of `MicMeter`, `DictationStatus`, `AttachmentPhoto` and `AttachmentFile` are props; the rest cannot be changed
-  from outside yet.
+  Those of `MicMeter`, `DictationStatus`, `AttachmentPhoto` and `AttachmentFile` are props, and so are those of
+  `TextField`'s eye, which are in English; the rest cannot be changed from outside yet.
 - iPhone tab icons are SF Symbols, never pictures. On iOS 26 a picture loads a moment after the bar is drawn and leaves
   the other titles cut off
   ([react-native-screens #4749](https://github.com/software-mansion/react-native-screens/issues/4749)).
@@ -174,7 +191,7 @@ npm install
 npm run ios     # or: npm run android, npm run web
 ```
 
-It has a small app with the real tab bar, one screen per component and three invented themes. Its web build is the site
+It has a small app with the real tab bar, one screen per component and five invented themes. Its web build is the site
 above.
 
 Two rules keep the package shareable:
