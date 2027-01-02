@@ -124,7 +124,7 @@ export function DictationStatus({
           <Spinner size={16} strokeWidth={2.5} />
         </View>
       )}
-      <Txt variant="caption" numberOfLines={failed ? 2 : 1} accessibilityLiveRegion="polite" style={{ flex: 1, color }}>
+      <Txt variant="caption" numberOfLines={2} accessibilityLiveRegion="polite" style={{ flex: 1, color }}>
         {text}
       </Txt>
       {failed && onRetry && (
